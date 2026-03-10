@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>에듀케레 영수학원 지문 분석</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Noto+Sans+KR:wght@300;400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0d1b2a;--navy2:#1b2d42;--gold:#c9a84c;--gold-light:#f0dfa0;
+  --gold-pale:#fdf8ec;--cream:#f7f3ea;--paper:#fafaf7;
+  --red:#a83228;--green:#2a5c45;--muted:#6b6355;--line:#ddd8cc;--white:#ffffff;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--cream);color:var(--navy);font-family:'Noto Sans KR',sans-serif;min-height:100vh;}
+
+.site-header{background:var(--navy);padding:28px 32px 20px;border-bottom:3px solid var(--gold);text-align:center;}
+.site-header .school{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:4px;color:var(--gold);margin-bottom:8px;}
+.site-header h1{font-family:'Playfair Display',serif;font-size:clamp(20px,4vw,30px);color:#fff;line-height:1.2;}
+.site-header .sub{font-size:12px;color:#8899aa;margin-top:6px;}
+
+#view-home{display:block;}
+#view-passage{display:none;}
+
+.home-wrap{max-width:800px;margin:0 auto;padding:40px 20px 80px;}
+.list-title{font-family:'Playfair Display',serif;font-size:18px;color:var(--navy);margin-bottom:24px;padding-bottom:12px;border-bottom:2px solid var(--line);display:flex;align-items:center;gap:10px;}
+.list-title::before{content:'';display:block;width:4px;height:22px;background:var(--gold);border-radius:2px;}
+.passage-list{display:flex;flex-direction:column;gap:12px;}
+.passage-item{background:var(--white);border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:3px;padding:18px 22px;cursor:pointer;transition:all .18s;display:flex;align-items:center;gap:18px;}
+.passage-item:hover{border-left-color:var(--navy);background:var(--gold-pale);transform:translateX(4px);}
+.passage-num{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:var(--gold);background:var(--navy);padding:4px 10px;border-radius:2px;white-space:nowrap;}
+.passage-info{flex:1;}
+.passage-title{font-size:15px;font-weight:700;color:var(--navy);margin-bottom:3px;}
+.passage-preview{font-size:12px;color:var(--muted);line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:500px;}
+.passage-arrow{color:var(--gold);font-size:20px;}
+
+.passage-header{background:var(--navy2);padding:16px 24px;display:flex;align-items:center;gap:16px;border-bottom:2px solid var(--gold);}
+.back-btn{background:none;border:1.5px solid #445566;color:#aabbcc;font-family:'Noto Sans KR',sans-serif;font-size:12px;padding:7px 14px;border-radius:3px;cursor:pointer;transition:all .15s;white-space:nowrap;}
+.back-btn:hover{border-color:var(--gold);color:var(--gold);}
+.passage-header-info{flex:1;}
+.passage-header-num{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--gold);margin-bottom:3px;}
+.passage-header-title{font-family:'Playfair Display',serif;font-size:18px;color:#fff;}
+
+.tab-radio{display:none;}
+.tab-bar{display:flex;flex-wrap:wrap;background:var(--navy);padding:0 16px;border-bottom:3px solid var(--gold);}
+.tab-label{color:#778899;font-family:'Noto Sans KR',sans-serif;font-size:12.5px;font-weight:500;padding:12px 15px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-3px;transition:color .15s;user-select:none;}
+.tab-label:hover{color:var(--gold-light);}
+#t1:checked~.tab-bar label[for="t1"],
+#t2:checked~.tab-bar label[for="t2"],
+#t3:checked~.tab-bar label[for="t3"],
+#t4:checked~.tab-bar label[for="t4"],
+#t5:checked~.tab-bar label[for="t5"]{color:var(--gold);border-bottom-color:var(--gold);}
+.tab-section{display:none;}
+#t1:checked~.tab-content #s1,
+#t2:checked~.tab-content #s2,
+#t3:checked~.tab-content #s3,
+#t4:checked~.tab-content #s4,
+#t5:checked~.tab-content #s5{display:block;}
+.tab-content{max-width:860px;margin:0 auto;padding:32px 20px 80px;}
+
+/* passage box */
+.pbox{background:var(--white);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:2px;padding:22px 24px;margin-bottom:28px;position:relative;}
+.pbox::before{content:'PASSAGE';font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--gold);position:absolute;top:-11px;left:16px;background:var(--white);padding:0 7px;}
+.ptext{font-family:'JetBrains Mono',monospace;font-size:13px;line-height:2.2;color:var(--navy);}
+.sn{font-size:10px;color:var(--gold);font-weight:700;vertical-align:super;margin-right:1px;}
+
+/* section title */
+.stitle{font-family:'Playfair Display',serif;font-size:18px;color:var(--navy);margin-bottom:16px;padding-bottom:9px;border-bottom:2px solid var(--line);display:flex;align-items:center;gap:10px;}
+.stitle .n{font-family:'JetBrains Mono',monospace;font-size:10px;background:var(--gold);color:var(--navy);padding:2px 7px;border-radius:2px;font-weight:700;}
+
+/* sentence block */
+.sa{display:flex;flex-direction:column;gap:0;margin-bottom:32px;}
+.sb{background:var(--white);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:2px;overflow:hidden;margin-bottom:14px;}
+.sh{background:var(--navy);padding:10px 16px;font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.8;color:var(--white);border-bottom:1px solid var(--line);}
+.sh .snum{color:var(--gold);font-weight:700;margin-right:6px;}
+.sbody{padding:13px 16px;}
+.sr{font-size:13px;line-height:2;color:#3a2e22;margin-bottom:10px;padding:8px 11px;background:var(--cream);border-radius:3px;font-family:'Noto Sans KR',sans-serif;}
+.sl{color:var(--gold);font-weight:700;margin:0 1px;}
+.gl{list-style:none;}
+.gl li{font-size:12.5px;color:var(--muted);padding:5px 0;border-bottom:1px dashed var(--line);display:flex;gap:9px;line-height:1.6;}
+.gl li:last-child{border-bottom:none;}
+.gt{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:600;background:var(--navy);color:var(--gold);padding:2px 6px;border-radius:2px;white-space:nowrap;align-self:flex-start;margin-top:3px;}
+
+/* grammar */
+.gs{display:flex;flex-direction:column;gap:12px;margin-bottom:32px;}
+.gi{background:var(--white);border:1px solid var(--line);border-radius:2px;padding:15px 18px;}
+.git{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:var(--gold);letter-spacing:1px;margin-bottom:7px;}
+.gib{font-size:13.5px;line-height:1.8;color:var(--navy);}
+.gip{font-size:12px;color:var(--red);margin-top:6px;padding-left:10px;border-left:3px solid var(--red);}
+
+/* translation */
+.tb{background:var(--white);border:1px solid var(--line);border-radius:2px;padding:24px 26px;margin-bottom:32px;font-size:14.5px;line-height:2.2;color:var(--navy);}
+
+/* topic */
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:32px;}
+.tc{background:var(--white);border:1px solid var(--line);border-radius:2px;padding:16px;}
+.tc.full{grid-column:1/-1;}
+.tl{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--gold);font-weight:600;margin-bottom:7px;}
+.tcon{font-size:13.5px;line-height:1.8;color:var(--navy);}
+.str{display:flex;align-items:flex-start;gap:9px;margin-bottom:8px;}
+.sar{color:var(--gold);font-size:15px;line-height:1.7;}
+
+/* quiz */
+.qprog{display:flex;align-items:center;gap:11px;margin-bottom:20px;}
+.pb{flex:1;height:4px;background:var(--line);border-radius:2px;overflow:hidden;}
+.pf{height:100%;background:var(--gold);transition:width .4s;}
+.pl{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);white-space:nowrap;}
+.qcard{background:var(--white);border:1px solid var(--line);border-radius:2px;overflow:hidden;margin-bottom:14px;}
+.qh{background:var(--navy);padding:13px 18px;display:flex;align-items:center;gap:12px;}
+.qt{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--gold);}
+.qn{font-family:'Playfair Display',serif;font-size:22px;color:var(--gold);line-height:1;}
+.qq{font-size:13.5px;line-height:1.6;color:#e8dfc8;flex:1;}
+.qbody{padding:18px;}
+.qex{background:var(--cream);border-left:3px solid var(--gold);padding:9px 13px;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.8;color:var(--muted);margin-bottom:13px;border-radius:0 3px 3px 0;}
+.ch{display:flex;flex-direction:column;gap:8px;}
+.c{display:flex;align-items:flex-start;gap:9px;padding:10px 13px;border:1.5px solid var(--line);border-radius:3px;cursor:pointer;font-size:13px;line-height:1.6;color:var(--navy);transition:border-color .15s,background .15s;}
+.c.selected{border-color:var(--gold);background:var(--gold-pale);}
+.c.correct{border-color:var(--green);background:#e8f4ec;color:var(--green);}
+.c.wrong{border-color:var(--red);background:#faeae8;color:var(--red);}
+.c.disabled{cursor:default;pointer-events:none;}
+.cn{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;min-width:18px;color:var(--muted);}
+.c.correct .cn{color:var(--green);}
+.c.wrong .cn{color:var(--red);}
+.qa{display:flex;gap:9px;margin-top:12px;}
+.btn{font-family:'Noto Sans KR',sans-serif;font-size:13px;font-weight:700;padding:9px 18px;border:none;border-radius:3px;cursor:pointer;}
+.bp{background:var(--gold);color:var(--navy);}
+.bp:hover{background:#b8922e;}
+.bp:disabled{background:var(--line);color:var(--muted);cursor:default;}
+.bg{background:transparent;color:var(--muted);border:1.5px solid var(--line);}
+.bg:hover{border-color:var(--gold);color:var(--gold);}
+.exp{margin-top:10px;padding:11px 14px;background:var(--cream);border-radius:3px;font-size:13px;line-height:1.8;color:var(--muted);display:none;}
+.exp.show{display:block;}
+.exp strong{color:var(--navy);}
+.scorePanel{background:var(--navy);border-radius:4px;padding:32px;text-align:center;color:var(--cream);display:none;margin-top:6px;}
+.scorePanel.show{display:block;}
+.scoreBig{font-family:'Playfair Display',serif;font-size:64px;color:var(--gold);line-height:1;}
+.scoreLbl{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:3px;color:#556677;margin:7px 0 18px;}
+.scoreMsg{font-size:15px;line-height:1.8;}
+.scoreSub{font-size:12px;color:#778899;margin-top:5px;}
+
+@media(max-width:580px){
+  .site-header{padding:20px 16px 16px;}
+  .passage-item{padding:14px 16px;}
+  .passage-preview{display:none;}
+  .tab-label{font-size:11.5px;padding:11px 10px;}
+  .tg{grid-template-columns:1fr;}
+  .tc.full{grid-column:1;}
+  .tab-content{padding:22px 13px 60px;}
+}
+</style>
+</head>
+<body>
+
+<div class="site-header">
+  <div class="school">EDUCARE ENGLISH &amp; MATH ACADEMY</div>
+  <h1>에듀케레 영수학원 지문 분석</h1>
+  <div class="sub">수능·내신 대비 영어 독해 완전 분석 앱 — 전 문장 수록</div>
+</div>
+
+<!-- HOME -->
+<div id="view-home">
+  <div class="home-wrap">
+    <div class="list-title">지문 목록</div>
+    <div class="passage-list">
+      <div class="passage-item" onclick="openPassage(1)"><span class="passage-num">3-2</span><div class="passage-info"><div class="passage-title">Loyalty &amp; Motivation</div><div class="passage-preview">Energy can always be injected into an organization to motivate people…</div></div><span class="passage-arrow">›</span></div>
+      <div class="passage-item" onclick="openPassage(2)"><span class="passage-num">3-3</span><div class="passage-info"><div class="passage-title">DNA as History</div><div class="passage-preview">People are trapped in history, and history is trapped in them…</div></div><span class="passage-arrow">›</span></div>
+      <div class="passage-item" onclick="openPassage(3)"><span class="passage-num">3-4</span><div class="passage-info"><div class="passage-title">The Fear of Thinking</div><div class="passage-preview">People may not think critically for a variety of reasons…</div></div><span class="passage-arrow">›</span></div>
+      <div class="passage-item" onclick="openPassage(4)"><span class="passage-num">4-G</span><div class="passage-info"><div class="passage-title">Coopetition in Sport</div><div class="passage-preview">A sport ecosystem exists based on the type and rate of coopetition…</div></div><span class="passage-arrow">›</span></div>
+      <div class="passage-item" onclick="openPassage(5)"><span class="passage-num">4-1</span><div class="passage-info"><div class="passage-title">Knowledge as the Key to Food and Energy</div><div class="passage-preview">There's a saying that "you can't eat information."…</div></div><span class="passage-arrow">›</span></div>
+      <div class="passage-item" onclick="openPassage(6)"><span class="passage-num">4-2</span><div class="passage-info"><div class="passage-title">Journalism Belongs to the People</div><div class="passage-preview">Increased community engagement by professional journalists…</div></div><span class="passage-arrow">›</span></div>
+      <div class="passage-item" onclick="openPassage(7)"><span class="passage-num">4-3</span><div class="passage-info"><div class="passage-title">Science, Evidence, and Critical Thinking</div><div class="passage-preview">It is a myth that all ideas are equally valid…</div></div><span class="passage-arrow">›</span></div>
+      <div class="passage-item" onclick="openPassage(8)"><span class="passage-num">4-4</span><div class="passage-info"><div class="passage-title">Turning Anxiety into Compassion</div><div class="passage-preview">If you suffer from social angst, awkwardness, or dread…</div></div><span class="passage-arrow">›</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- PASSAGE VIEW -->
+<div id="view-passage">
+  <div class="passage-header">
+    <button class="back-btn" onclick="goHome()">← 목록으로</button>
+    <div class="passage-header-info">
+      <div class="passage-header-num" id="ph-num"></div>
+      <div class="passage-header-title" id="ph-title"></div>
+    </div>
+  </div>
+  <input type="radio" name="tab" id="t1" class="tab-radio" checked>
+  <input type="radio" name="tab" id="t2" class="tab-radio">
+  <input type="radio" name="tab" id="t3" class="tab-radio">
+  <input type="radio" name="tab" id="t4" class="tab-radio">
+  <input type="radio" name="tab" id="t5" class="tab-radio">
+  <nav class="tab-bar">
+    <label class="tab-label" for="t1">문장분석</label>
+    <label class="tab-label" for="t2">문법총정리</label>
+    <label class="tab-label" for="t3">전문해석</label>
+    <label class="tab-label" for="t4">주제·구조</label>
+    <label class="tab-label" for="t5">변형문제</label>
+  </nav>
+  <div class="tab-content">
+    <div id="s1" class="tab-section"></div>
+    <div id="s2" class="tab-section"></div>
+    <div id="s3" class="tab-section"></div>
+    <div id="s4" class="tab-section"></div>
+    <div id="s5" class="tab-section"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════
+function sentBlock(num, en, slash, grammar){
+  var gl = grammar.map(function(g){
+    return '<li><span class="gt">'+g[0]+'</span><span>'+g[1]+'</span></li>';
+  }).join('');
+  var sr = slash.replace(/\//g,'<span class="sl">/</span>');
+  return '<div class="sb"><div class="sh"><span class="snum">'+num+'</span>'+en+'</div>'
+    +'<div class="sbody"><div class="sr">'+sr+'</div><ul class="gl">'+gl+'</ul></div></div>';
+}
+
+function grammarItem(num, title, body, point){
+  return '<div class="gi"><div class="git">'+num+' · '+title+'</div>'
+    +'<div class="gib">'+body+'</div>'
+    +'<div class="gip">출제포인트: '+point+'</div></div>';
+}
+
+function topicBlock(topic, main, struct){
+  var rows = struct.map(function(r){
+    return '<div class="str"><span class="sar">▶</span><div><strong>'+r[0]+'</strong>: '+r[1]+'</div></div>';
+  }).join('');
+  return '<div class="tg">'
+    +'<div class="tc"><div class="tl">TOPIC · 주제</div><div class="tcon">'+topic+'</div></div>'
+    +'<div class="tc"><div class="tl">MAIN IDEA · 요지</div><div class="tcon">'+main+'</div></div>'
+    +'<div class="tc full"><div class="tl">STRUCTURE · 글의 구조</div>'+rows+'</div></div>';
+}
+
+function buildQuiz(pid, qs){
+  var html = '<div class="stitle"><span class="n">05</span> 변형문제</div>';
+  html += '<div class="qprog"><span class="pl" id="pl'+pid+'">0 / 5 완료</span><div class="pb"><div class="pf" id="pf'+pid+'" style="width:0%"></div></div><span class="pl" id="sc'+pid+'">점수: 0</span></div>';
+  qs.forEach(function(q,i){
+    var qid=pid*10+(i+1);
+    html+='<div class="qcard"><div class="qh"><div><div class="qt">'+q.type+'</div><div class="qn">0'+(i+1)+'</div></div><div class="qq">'+q.q+'</div></div><div class="qbody">';
+    if(q.ex) html+='<div class="qex">'+q.ex.replace(/\n/g,'<br>')+'</div>';
+    html+='<div class="ch" id="ch'+qid+'">';
+    q.choices.forEach(function(c,j){
+      html+='<div class="c" onclick="pick('+qid+',this,'+(j===q.ans)+','+pid+')"><span class="cn">'+['①','②','③','④','⑤'][j]+'</span>'+c+'</div>';
+    });
+    html+='</div><div class="exp" id="ex'+qid+'"><strong>정답 '+['①','②','③','④','⑤'][q.ans]+'</strong> — '+q.exp+'</div>';
+    html+='<div class="qa"><button class="btn bp" id="kb'+qid+'" onclick="doC('+qid+','+pid+')" disabled>확인</button><button class="btn bg" onclick="tE(\'ex'+qid+'\')">해설 보기</button></div>';
+    html+='</div></div>';
+  });
+  html+='<div class="scorePanel" id="sp'+pid+'"><div class="scoreBig" id="sb'+pid+'">0/5</div><div class="scoreLbl">FINAL SCORE</div><div class="scoreMsg" id="sm'+pid+'"></div><div class="scoreSub" id="ss'+pid+'"></div></div>';
+  return html;
+}
+
+// ═══════════════════════════════════════════════
+// PASSAGE DATA
+// ═══════════════════════════════════════════════
+var P = {};
+
+// ───────────────────────────────────────────────
+// 3-2  Loyalty & Motivation  (10문장)
+// ───────────────────────────────────────────────
+P[1]={
+ num:'3-2', title:'Loyalty &amp; Motivation',
+ s1:(function(){
+  var pb='<div class="pbox"><p class="ptext">'
+   +'<span class="sn">①</span>Energy can always be injected into an organization to motivate people to do things. '
+   +'<span class="sn">②</span>Bonuses, promotions, other carrots, and even a few sticks can get people to work harder, for sure, but the gains are, like all manipulations, short-term. '
+   +'<span class="sn">③</span>Over time, such tactics cost more money and increase stress for employee and employer alike, and eventually will become the main reason people show up for work every day. '
+   +'<span class="sn">④</span>That\'s not loyalty. '
+   +'<span class="sn">⑤</span>That\'s the employee version of repeat business. '
+   +'<span class="sn">⑥</span>Loyalty among employees is when they turn down more money or benefits to continue working at the same company. '
+   +'<span class="sn">⑦</span>Loyalty to a company trumps pay and benefits. '
+   +'<span class="sn">⑧</span>And unless you\'re an astronaut, it\'s not the work we do that inspires us either. '
+   +'<span class="sn">⑨</span>It\'s the cause that we come to work for. '
+   +'<span class="sn">⑩</span>We don\'t want to come to work to build a wall; we want to come to work to build a cathedral.'
+   +'</p></div>';
+  var sa='<div class="stitle"><span class="n">01</span> 문장별 문법 분석 — 전 문장</div><div class="sa">';
+  sa+=sentBlock('①','Energy can always be injected into an organization to motivate people to do things.',
+   'Energy / can always be injected / into an organization / to motivate people / to do things.\n에너지는 / 언제든 주입될 수 있다 / 조직에 / 사람들을 동기부여하기 위해 / 무언가를 하도록.',
+   [['수동태','can+be+p.p. — 조동사 수동태. 행위자 생략.'],['to부정사(목적)','to motivate — 부사적 용법. in order to로 교체 가능.'],['5형식','motivate people to do — O+OC(to부정사).']]
+  );
+  sa+=sentBlock('②','Bonuses, promotions, other carrots, and even a few sticks can get people to work harder, for sure, but the gains are, like all manipulations, short-term.',
+   'Bonuses … and even a few sticks / can get people to work harder / for sure, / but the gains are / like all manipulations / short-term.\n보너스·당근·채찍도 / 사람들을 더 열심히 일하게 할 수 있다 / 물론 / 하지만 그 이득은 / 모든 조작처럼 / 단기적이다.',
+   [['사역동사 get','get+O+to-V — make/have/let은 원형부정사; get만 to부정사.'],['삽입구','like all manipulations — 비교 부사구 삽입.'],['역접 but','앞의 긍정 효과와 뒤의 한계를 대조.']]
+  );
+  sa+=sentBlock('③','Over time, such tactics cost more money and increase stress for employee and employer alike, and eventually will become the main reason people show up for work every day.',
+   'Over time, / such tactics cost more money / and increase stress / for employee and employer alike, / and eventually will become / the main reason / (why) people show up for work every day.\n시간이 흐를수록 / 이런 전술은 더 많은 비용이 들고 / 스트레스를 증가시키며 / 직원·고용주 모두에게 / 결국에는 주된 이유가 될 것이다 / 사람들이 매일 출근하는.',
+   [['관계부사 생략','the main reason (why) people show up — why/that 생략 가능.'],['병렬','cost / increase / will become — and로 연결된 세 동사.'],['alike','for A and B alike — \'A와 B 모두에게\'. 부사 후치.']]
+  );
+  sa+=sentBlock('④','That\'s not loyalty.',
+   'That\'s not loyalty.\n그것은 충성심이 아니다.',
+   [['지시대명사 That','앞 문장 전체(외적 보상으로 인한 출근)를 받음.'],['간결한 부정','짧은 문장으로 앞의 논리를 강하게 끊어 내는 수사적 효과.']]
+  );
+  sa+=sentBlock('⑤','That\'s the employee version of repeat business.',
+   'That\'s / the employee version / of repeat business.\n그것은 / 직원 버전이다 / 반복 구매의.',
+   [['명사구','the employee version of repeat business — of는 소속/동격 전치사.'],['대조 수사','④⑤ 두 짧은 문장이 외적 보상의 본질을 규정.']]
+  );
+  sa+=sentBlock('⑥','Loyalty among employees is when they turn down more money or benefits to continue working at the same company.',
+   'Loyalty among employees / is when they turn down / more money or benefits / to continue working / at the same company.\n직원들 사이의 충성심이란 / ~할 때이다 / 그들이 더 많은 돈이나 혜택을 거절할 / 계속 일하기 위해 / 같은 회사에서.',
+   [['명사절(when)','is when ~ — 관계부사절이 보어 역할.'],['turn down','거절하다(=refuse) — 타동사구.'],['to부정사(목적)','to continue working — 목적 부사적.']]
+  );
+  sa+=sentBlock('⑦','Loyalty to a company trumps pay and benefits.',
+   'Loyalty to a company / trumps / pay and benefits.\n회사에 대한 충성심은 / 우선한다 / 급여와 복리후생보다.',
+   [['trump','\'~보다 우선하다\' — 카드 게임 용어에서 유래한 타동사.'],['단순현재','trumps — 일반적 진리를 나타내는 단순 현재.']]
+  );
+  sa+=sentBlock('⑧','And unless you\'re an astronaut, it\'s not the work we do that inspires us either.',
+   'And unless you\'re an astronaut, / it\'s not the work we do / that inspires us either.\n그리고 당신이 우주비행사가 아닌 한 / 우리가 하는 일이 아니다 / 우리에게 영감을 주는 것은.',
+   [['It~that 강조','It is…that — the work we do 강조. 가주어 구문과 구별 필수.'],['unless','unless = if…not — 절 내부 not 중복 불가.'],['either','부정문 말미 either — \'~도 (아니다)\'.']]
+  );
+  sa+=sentBlock('⑨','It\'s the cause that we come to work for.',
+   'It\'s the cause / that we come to work for.\n우리를 이끄는 것은 / 우리가 일하러 오는 이유(대의)이다.',
+   [['It~that 강조','It is the cause that ~ — the cause를 강조.'],['전치사 후치','come to work for — for가 관계절 끝에 위치(=for which we come).']]
+  );
+  sa+=sentBlock('⑩','We don\'t want to come to work to build a wall; we want to come to work to build a cathedral.',
+   'We don\'t want to come to work / to build a wall; / we want to come to work / to build a cathedral.\n우리는 출근하고 싶지 않다 / 벽을 쌓기 위해; / 우리는 출근하고 싶다 / 성당을 짓기 위해.',
+   [['대조(세미콜론)','; — 강한 대조. 단순노동 vs. 대의(大義)의 핵심 비유.'],['to부정사(목적)','to build — 두 절 모두 목적 부사적 용법.'],['Metaphor','wall(벽) vs. cathedral(성당) — 의미 없는 노동 vs. 숭고한 목적.']]
+  );
+  sa+='</div>';
+  return pb+sa;
+ })(),
+ s2:'<div class="stitle"><span class="n">02</span> 문법 총정리 (5개)</div><div class="gs">'
+  +grammarItem('01','수동태 — can + be + p.p.','①번 <em>can always be injected</em>는 조동사+수동태 구조. 「조동사+be+과거분사」 형태로 행위자 생략 시 사용.','조동사 수동태 be 형태(원형) 확인 — can injected(✗) / can be injected(✓).')
+  +grammarItem('02','사역동사 get + O + to-V','②번 <em>get people to work harder</em>. make/have/let은 원형부정사, get만 to부정사 목적보어.','get+O+to-V vs. make/have/let+O+V원형 형태 구별.')
+  +grammarItem('03','관계부사 why 생략','③번 <em>the main reason (why) people show up</em>. why/that/(생략) 모두 허용. the reason because는 비문.','the reason why/that/(생략) — the reason because(✗) 절대 불가.')
+  +grammarItem('04','It ~ that 강조구문','⑧번 <em>it\'s not the work we do that inspires us</em>. It is…that 사이에 강조 요소. that절 동사는 강조 명사의 수에 일치.','강조구문 vs. 가주어 구문 구별 — that→who/which 치환으로 확인.')
+  +grammarItem('05','unless 조건 부사절','⑧번 <em>unless you\'re an astronaut</em>. unless = if…not. 절 내부에 부정 내포 → not 중복 불가.','unless 절 내 not 중복 오류 — unless you don\'t(✗).')
+  +'</div>',
+ s3:'<div class="stitle"><span class="n">03</span> 전문 해석</div><div class="tb">조직에는 사람들이 무언가를 하도록 동기를 부여하기 위해 언제든지 에너지를 주입할 수 있다. 보너스, 승진, 각종 당근, 심지어 몇 가지 채찍도 사람들을 더 열심히 일하게 만들 수 있는 것은 분명하지만, 그 이득은 모든 조작 수단이 그러하듯 단기적이다.<br><br>시간이 흐를수록 이러한 전술은 직원과 고용주 모두에게 더 많은 비용을 요구하고 스트레스를 가중시키며, 결국에는 사람들이 매일 출근하는 주된 이유 자체가 되어버린다. 그것은 충성심이 아니다. 그것은 직원 버전의 반복 구매에 불과하다.<br><br>직원들 사이의 진정한 충성심은 더 많은 돈이나 혜택을 거절하고 같은 회사에서 계속 일하려 할 때 드러난다. 회사에 대한 충성심은 급여와 복리후생보다 우선한다. 그리고 당신이 우주비행사가 아닌 한, 우리에게 영감을 주는 것은 우리가 하는 일 자체가 아니다. 우리를 이끄는 것은 우리가 일하러 오는 이유, 즉 대의(大義)이다. 우리는 벽을 쌓기 위해서가 아니라 성당을 짓기 위해 출근하고 싶은 것이다.</div>',
+ s4:topicBlock(
+  '외적 보상이 아닌 내적 대의(大義)에서 비롯되는 진정한 직원 충성심',
+  '보너스·승진 같은 외적 동기부여는 단기 효과에 그치며, 진정한 충성심은 금전적 보상을 초월한 목적 의식에서 나온다.',
+  [['문제 제기','외적 보상으로 동기부여 가능 → 단기적 (①②)'],
+   ['부작용','비용·스트레스 증가, 보상 때문에 일함 → 충성심 아님 (③④⑤)'],
+   ['진정한 충성심 정의','더 좋은 조건 거절하고 남는 것 (⑥⑦)'],
+   ['결론(비유)','영감의 원천은 대의; 벽 vs. 성당 (⑧⑨⑩)']]
+ ),
+ s5:buildQuiz(1,[
+  {type:'TOPIC INFERENCE · 주제 추론',q:'다음 글의 주제로 가장 적절한 것은?',ex:'Energy can always be injected… we want to come to work to build a cathedral.',
+   choices:['단기적 보너스가 장기적 생산성에 미치는 영향','직원 스트레스 감소를 위한 관리자의 역할','외적 보상을 넘어선 대의에서 비롯되는 진정한 충성심','급여 수준이 이직률에 미치는 경제적 분석','성과 중심 조직 문화의 장단점 비교'],ans:2,exp:'글 전체가 외적 동기부여의 한계를 제시하고 벽 vs. 성당 비유로 대의(大義)에서 비롯된 충성심을 강조한다.'},
+  {type:'BLANK INFERENCE · 빈칸 추론',q:'빈칸에 들어갈 말로 가장 적절한 것은?',ex:'Loyalty to a company ________ pay and benefits.',
+   choices:['follows','relies on','trumps','reflects','requires'],ans:2,exp:'trump는 \'~보다 우선하다\'의 의미로 충성심이 금전적 보상보다 우선함을 나타내는 문맥에 부합한다.'},
+  {type:'GRAMMAR ERROR · 어법 오류',q:'밑줄 친 부분 중 어법상 틀린 것은?',ex:'such tactics ①get people ②to work harder … such tactics ③costs more money … people ④show up … That\'s not ⑤loyalty.',
+   choices:['get','to work','costs','show up','loyalty'],ans:2,exp:'주어 such tactics는 복수이므로 costs → cost로 수정해야 한다.'},
+  {type:'CONTENT CHECK · 내용 불일치',q:'윗글의 내용과 일치하지 않는 것은?',ex:'',
+   choices:['보너스와 승진은 단기적으로 직원의 노력을 높일 수 있다.','외적 동기부여 전술은 시간이 지날수록 비용이 증가한다.','충성스러운 직원은 더 높은 급여를 받을 때 회사에 남는다.','우리에게 영감을 주는 것은 수행하는 일 자체가 아니다.','직원들은 벽이 아닌 성당을 짓기 위해 출근하길 원한다.'],ans:2,exp:'본문은 충성심이란 더 많은 돈·혜택을 거절하고 남는 것이라 정의한다. ③은 반대이므로 불일치.'},
+  {type:'TEXT ORDER · 글의 순서',q:'주어진 문장에 이어질 글의 순서로 가장 적절한 것은?',ex:'주어진: Energy can always be injected…\n(A) That\'s not loyalty… Loyalty among employees is when they turn down…\n(B) Bonuses…can get people to work harder…but…short-term.\n(C) Over time, such tactics cost more money…',
+   choices:['(A)-(B)-(C)','(B)-(C)-(A)','(B)-(A)-(C)','(C)-(A)-(B)','(C)-(B)-(A)'],ans:1,exp:'주어진→(B) 구체적 수단·단기적→(C) 장기 부작용→(A) 충성심 아님·재정의. 자연스러운 논리 흐름.'}
+ ])
+};
+
+// ───────────────────────────────────────────────
+// 3-3  DNA as History  (6문장)
+// ───────────────────────────────────────────────
+P[2]={
+ num:'3-3', title:'DNA as History',
+ s1:(function(){
+  var pb='<div class="pbox"><p class="ptext">'
+   +'<span class="sn">①</span>In the early 1960s the great American writer James Baldwin wrote: "People are trapped in history, and history is trapped in them." '
+   +'<span class="sn">②</span>He was speaking to race when he penned those words. '
+   +'<span class="sn">③</span>But the statement is equally true if the word "people" is replaced with "all of life on Earth, present and past," for each strand of DNA, in each of our cells, is an ancient record of biological history, written in simple code and passed down from generation to generation. '
+   +'<span class="sn">④</span>One could say that DNA is nothing but history, one with a physical manifestation that was slowly blended and accumulated over countless eons by the most pitiless of all phenomena — natural selection. '
+   +'<span class="sn">⑤</span>DNA is a history that is inside us — and yet one that is our master as well, the blueprint for our bodies, and dictator of what we will pass on to our children, gifts that can be blessings — or deadly time bombs. '
+   +'<span class="sn">⑥</span>We are indeed trapped in this particular vehicle of history as much as it is trapped in us.'
+   +'</p></div>';
+  var sa='<div class="stitle"><span class="n">01</span> 문장별 문법 분석 — 전 문장</div><div class="sa">';
+  sa+=sentBlock('①','"People are trapped in history, and history is trapped in them."',
+   'People / are trapped in history, / and history / is trapped in them.\n사람들은 / 역사에 갇혀 있고, / 역사는 / 그들 안에 갇혀 있다.',
+   [['수동태','be trapped in — 상태 수동태. 결과적 상태 강조.'],['대구(Parallelism)','A is trapped in B / B is trapped in A — 교차 대구로 상호 의존 강조.'],['인용','볼드윈의 원문 인용으로 글의 핵심 테마를 제시.']]
+  );
+  sa+=sentBlock('②','He was speaking to race when he penned those words.',
+   'He was speaking to race / when he penned those words.\n그는 인종 문제를 이야기하고 있었다 / 그 말을 썼을 때.',
+   [['과거진행','was speaking — 과거 특정 시점의 진행 중인 동작.'],['when절','when he penned — 과거 시제; 특정 시점 부사절.']]
+  );
+  sa+=sentBlock('③','But the statement is equally true if the word "people" is replaced with "all of life on Earth, present and past," for each strand of DNA, in each of our cells, is an ancient record of biological history, written in simple code and passed down from generation to generation.',
+   'But the statement is equally true / if "people" is replaced / with "all of life on Earth," / for each strand of DNA … / is an ancient record / written … and passed down …\n하지만 그 진술은 똑같이 사실이다 / "사람들"이 대체된다면 / "지구상의 모든 생명체"로 / 왜냐하면 DNA의 각 가닥은 / 고대의 기록이기 때문이다 / 쓰여지고 전달된.',
+   [['수동태(조건절)','is replaced — 조건절 내 수동태.'],['분사구문','written … and passed down — 앞 명사 record를 수식하는 과거분사구.'],['접속사 for','for — 이유를 나타내는 등위접속사(≒because).']]
+  );
+  sa+=sentBlock('④','One could say that DNA is nothing but history, one with a physical manifestation that was slowly blended and accumulated over countless eons by the most pitiless of all phenomena — natural selection.',
+   'One could say / that DNA is nothing but history, / one with a physical manifestation / that was slowly blended and accumulated / by natural selection.\n~라고 할 수 있다 / DNA는 역사 그 자체라고 / 물리적 형태를 가진 역사 / 서서히 혼합되고 축적된 / 자연선택에 의해.',
+   [['동격 that','say that ~ — 동사 say의 목적어절을 이끄는 명사절 접속사.'],['nothing but','nothing but = only — \'~에 불과하다\'.'],['관계대명사','that was blended — 선행사 manifestation 수식; 수동태 관계절.']]
+  );
+  sa+=sentBlock('⑤','DNA is a history that is inside us — and yet one that is our master as well, the blueprint for our bodies, and dictator of what we will pass on to our children, gifts that can be blessings — or deadly time bombs.',
+   'DNA is a history / that is inside us — / and yet one that is our master, / the blueprint for our bodies, / and dictator of what we will pass on.\nDNA는 역사이다 / 우리 안에 있는 / 그러나 우리의 주인이기도 한 / 우리 몸의 청사진 / 그리고 우리가 물려줄 것의 지배자.',
+   [['관계대명사 what','what we will pass on — 선행사 포함 관계대명사. \'우리가 물려줄 것\'.'],['동격(Apposition)','master / blueprint / dictator — 세 명사가 동격으로 나열.'],['대시(—)','앞의 내용과 보충·대조를 나타내는 파격 구문.']]
+  );
+  sa+=sentBlock('⑥','We are indeed trapped in this particular vehicle of history as much as it is trapped in us.',
+   'We are indeed trapped / in this particular vehicle of history / as much as it is trapped in us.\n우리는 실로 갇혀 있다 / 이 특별한 역사의 매개체 안에 / 그것이 우리 안에 갇혀 있는 만큼이나.',
+   [['as ~ as 비교','as much as — \'~만큼\'; 정도의 동등 비교.'],['수동태','be trapped — ①번과 수미상관(Inclusio) 구조로 글 마무리.'],['indeed','indeed — \'실로, 정말로\'; 강조 부사.']]
+  );
+  sa+='</div>';
+  return pb+sa;
+ })(),
+ s2:'<div class="stitle"><span class="n">02</span> 문법 총정리 (5개)</div><div class="gs">'
+  +grammarItem('01','관계대명사 what','⑤번 <em>what we will pass on to our children</em>에서 what은 선행사를 포함한 관계대명사. the thing(s) which로 교체 가능. 명사절로 기능.','what vs. that/which — what은 선행사 불필요, that/which는 선행사 필요.')
+  +grammarItem('02','동격 접속사 that','④번 <em>say that DNA is nothing but history</em>에서 that은 say의 목적어절을 이끄는 명사절 접속사.','명사절 접속사 that vs. 관계대명사 that — that 뒤가 완전한 절이면 접속사.')
+  +grammarItem('03','분사구문 — written & passed down','③번 <em>written in simple code and passed down</em>은 앞 명사 record를 수식하는 과거분사구. which was written으로 풀어 쓰기 가능.','분사 능동(writing)/수동(written) 구별 — 의미상 주어와 분사 관계 확인.')
+  +grammarItem('04','수동태 — be trapped in','①⑥번 <em>are trapped in history / is trapped in us</em>는 상태 수동태. 글의 수미상관 구조 형성.','동작 수동 vs. 상태 수동 구별; by 행위자 생략 패턴.')
+  +grammarItem('05','as ~ as 동등 비교','⑥번 <em>as much as it is trapped in us</em>는 정도의 동등 비교. as+형용사/부사+as; 뒤의 as는 접속사로 절을 이끔.','as much as vs. as many as — much는 불가산/정도, many는 가산 명사.')
+  +'</div>',
+ s3:'<div class="stitle"><span class="n">03</span> 전문 해석</div><div class="tb">1960년대 초, 위대한 미국 작가 제임스 볼드윈은 이렇게 썼다. "사람들은 역사에 갇혀 있고, 역사는 그들 안에 갇혀 있다." 그는 그 말을 쓸 때 인종 문제를 이야기하고 있었다.<br><br>그러나 그 진술은 \'사람들\'이라는 단어를 \'현재와 과거의 지구상 모든 생명체\'로 대체해도 똑같이 사실이다. 왜냐하면 우리 세포 각각에 있는 DNA의 모든 가닥은 단순한 코드로 쓰여 세대에서 세대로 전해 내려온 생물학적 역사의 고대 기록이기 때문이다. DNA는 역사 그 자체이며, 수많은 세월에 걸쳐 가장 냉혹한 현상인 자연선택에 의해 서서히 혼합되고 축적된 물리적 형태를 가진 역사라고 할 수 있다.<br><br>DNA는 우리 안에 있는 역사이지만, 동시에 우리의 주인이기도 하다. 우리 몸의 청사진이자, 우리가 자녀에게 물려줄 것의 지배자로서, 그 유산은 축복이 될 수도 있고 치명적인 시한폭탄이 될 수도 있다. 우리는 그것이 우리 안에 갇혀 있는 만큼이나, 실로 이 특별한 역사의 매개체 안에 갇혀 있다.</div>',
+ s4:topicBlock(
+  '역사의 기록으로서 DNA가 인간에게 미치는 지배적 영향',
+  'DNA는 자연선택에 의해 축적된 생물학적 역사의 기록이며, 우리는 그 역사 안에 갇혀 있는 동시에 그것을 다음 세대에 전달하는 매개체이다.',
+  [['도입(인용)','볼드윈의 명언 — 사람과 역사의 상호 포획 (①②)'],
+   ['확장 적용','인용을 DNA·생명체로 확장; DNA = 생물학적 역사의 기록 (③)'],
+   ['심화','DNA = 자연선택으로 축적된 역사의 물리적 형태 (④)'],
+   ['결론','DNA는 우리의 주인이자 유산; 수미상관으로 마무리 (⑤⑥)']]
+ ),
+ s5:buildQuiz(2,[
+  {type:'TOPIC INFERENCE · 주제 추론',q:'다음 글의 주제로 가장 적절한 것은?',ex:'People are trapped in history… We are indeed trapped in this particular vehicle of history as much as it is trapped in us.',
+   choices:['자연선택이 생물 진화에 미치는 영향','볼드윈이 인종 문제를 바라보는 시각','DNA가 생물학적 역사의 기록으로서 인간을 지배하는 방식','세대 간 유전 정보 전달의 과학적 메커니즘','역사적 사건이 유전자에 미치는 직접적 영향'],ans:2,exp:'글은 DNA를 자연선택으로 축적된 생물학적 역사로 규정하고, 우리가 그 역사 안에 갇혀 있음을 수미상관 구조로 강조한다.'},
+  {type:'BLANK INFERENCE · 빈칸 추론',q:'빈칸에 들어갈 말로 가장 적절한 것은?',ex:'One could say that DNA is ________ history, one with a physical manifestation…',
+   choices:['far from','similar to','nothing but','independent of','a substitute for'],ans:2,exp:'nothing but = only. DNA가 역사 그 자체임을 강조하는 문맥.'},
+  {type:'GRAMMAR ERROR · 어법 오류',q:'밑줄 친 부분 중 어법상 틀린 것은?',ex:'each strand of DNA ①is an ancient record … ②written in simple code … DNA ③are nothing but history … We ④are indeed trapped … ⑤as much as it is.',
+   choices:['is an ancient record','written in simple code','are nothing but','are indeed trapped','as much as it is'],ans:2,exp:'주어 DNA는 단수 취급이므로 are → is로 수정. ③이 정답 오류.'},
+  {type:'CONTENT CHECK · 내용 불일치',q:'윗글의 내용과 일치하지 않는 것은?',ex:'',
+   choices:['볼드윈은 원래 인종 문제를 이야기하며 그 말을 썼다.','DNA는 세대에서 세대로 전해 내려온 생물학적 역사의 기록이다.','자연선택은 DNA를 순식간에 변화시키는 현상으로 묘사된다.','DNA는 우리가 자녀에게 물려줄 것의 지배자이기도 하다.','우리는 역사의 매개체 안에 갇혀 있다고 글은 결론짓는다.'],ans:2,exp:'본문은 자연선택이 \'slowly(서서히)\' 혼합·축적한다고 했다. ③은 순식간이라 했으므로 불일치.'},
+  {type:'TEXT ORDER · 글의 순서',q:'주어진 문장에 이어질 글의 순서로 가장 적절한 것은?',ex:'주어진: "People are trapped in history, and history is trapped in them."\n(A) DNA is a history that is inside us — and yet one that is our master…\n(B) He was speaking to race… But the statement is equally true if…\n(C) One could say that DNA is nothing but history…',
+   choices:['(A)-(B)-(C)','(A)-(C)-(B)','(B)-(C)-(A)','(C)-(A)-(B)','(C)-(B)-(A)'],ans:2,exp:'인용(주어진)→(B) 인종 문제·확장 적용→(C) DNA=역사의 물리적 형태→(A) DNA의 지배적 속성·결론.'}
+ ])
+};
+
+// ───────────────────────────────────────────────
+// 3-4  The Fear of Thinking  (10문장)
+// ───────────────────────────────────────────────
+P[3]={
+ num:'3-4', title:'The Fear of Thinking',
+ s1:(function(){
+  var pb='<div class="pbox"><p class="ptext">'
+   +'<span class="sn">①</span>People may not think critically for a variety of reasons, such as laziness and inability, but fear is a big one. '
+   +'<span class="sn">②</span>Why is that? '
+   +'<span class="sn">③</span>People don\'t want to think not just because it\'s hard, but also because they\'re afraid it will make them question their long-held beliefs. '
+   +'<span class="sn">④</span>Your students most likely do want to think about things that can be very controversial, like politics, ethics, and philosophy. '
+   +'<span class="sn">⑤</span>But probe even deeper. '
+   +'<span class="sn">⑥</span>Once we start thinking deeply, long-held assumptions are challenged. '
+   +'<span class="sn">⑦</span>Thought makes us worry that we\'ll lose our balance and have to look at the world in a different way. '
+   +'<span class="sn">⑧</span>We worry about thinking because we care about what we and other people think. '
+   +'<span class="sn">⑨</span>Even the most far-fetched ideas have an effect on the world. '
+   +'<span class="sn">⑩</span>This is one reason why we are so afraid of it: it shakes us to the core.'
+   +'</p></div>';
+  var sa='<div class="stitle"><span class="n">01</span> 문장별 문법 분석 — 전 문장</div><div class="sa">';
+  sa+=sentBlock('①','People may not think critically for a variety of reasons, such as laziness and inability, but fear is a big one.',
+   'People may not think critically / for a variety of reasons, / such as laziness and inability, / but fear is a big one.\n사람들은 비판적으로 생각하지 않을 수 있다 / 다양한 이유로 / 게으름과 무능력 같은 / 하지만 두려움이 큰 이유이다.',
+   [['조동사 may','may not — 추측·가능성의 부정.'],['such as','예시를 나열하는 전치사구.'],['대명사 one','a big one — 앞의 reason을 받는 부정대명사.']]
+  );
+  sa+=sentBlock('②','Why is that?',
+   'Why is that?\n왜 그런가?',
+   [['수사적 의문문','직접 답을 기대하는 것이 아니라 다음 논의를 이끌어 내는 질문.'],['도치','Why is that? — 의문문 어순; is가 주어 that 앞으로 도치.']]
+  );
+  sa+=sentBlock('③','People don\'t want to think not just because it\'s hard, but also because they\'re afraid it will make them question their long-held beliefs.',
+   'People don\'t want to think / not just because it\'s hard, / but also because they\'re afraid / it will make them question / their long-held beliefs.\n사람들은 생각하고 싶지 않다 / 단지 어렵기 때문만이 아니라 / 두렵기 때문에도 / 그것이 그들로 하여금 의문을 품게 만들 것이라는 / 오랫동안 가져온 믿음에 대해.',
+   [['not just~but also','not just A but also B — A뿐만 아니라 B도; 상관접속사.'],['사역동사 make','make them question — make+O+원형부정사.'],['fear절 생략','they\'re afraid (that) it will — that 생략.']]
+  );
+  sa+=sentBlock('④','Your students most likely do want to think about things that can be very controversial, like politics, ethics, and philosophy.',
+   'Your students most likely / do want to think / about things that can be very controversial, / like politics, ethics, and philosophy.\n당신의 학생들은 아마 / 실제로 생각하고 싶어 한다 / 매우 논쟁적일 수 있는 것들에 대해 / 정치, 윤리, 철학처럼.',
+   [['do 강조','do want — 조동사 do로 동사 want를 강조.'],['관계대명사 that','things that can be controversial — 사물 선행사+주격 관계대명사.'],['like','like politics … — \'~처럼, ~과 같이\'; 예시 전치사.']]
+  );
+  sa+=sentBlock('⑤','But probe even deeper.',
+   'But probe even deeper.\n하지만 더 깊이 탐구해보라.',
+   [['명령문','probe — 동사 원형으로 시작. 독자에게 직접 지시.'],['even+비교급','even deeper — 비교급 강조 부사; \'훨씬 더 깊이\'.']]
+  );
+  sa+=sentBlock('⑥','Once we start thinking deeply, long-held assumptions are challenged.',
+   'Once we start thinking deeply, / long-held assumptions are challenged.\n일단 깊이 생각하기 시작하면 / 오랫동안 당연하게 여겨온 가정들이 도전받는다.',
+   [['once','once — \'일단 ~하면\'; 조건·시간 부사절 접속사.'],['수동태','are challenged — 동작 수동; 행위자 생략.']]
+  );
+  sa+=sentBlock('⑦','Thought makes us worry that we\'ll lose our balance and have to look at the world in a different way.',
+   'Thought makes us worry / that we\'ll lose our balance / and have to look at the world / in a different way.\n사고는 우리로 하여금 걱정하게 만든다 / 우리가 균형을 잃을 것이라고 / 그리고 세상을 바라봐야 할 것이라고 / 다른 방식으로.',
+   [['사역동사 make','make us worry — make+O+원형부정사.'],['병렬','lose … and have to look — and로 연결된 동사구 병렬.']]
+  );
+  sa+=sentBlock('⑧','We worry about thinking because we care about what we and other people think.',
+   'We worry about thinking / because we care about / what we and other people think.\n우리는 생각하는 것에 대해 걱정한다 / 왜냐하면 우리는 신경 쓰기 때문이다 / 우리 자신과 다른 사람들이 무엇을 생각하는지.',
+   [['전치사+동명사','worry about thinking — 전치사 뒤 동명사.'],['관계대명사 what','what we … think — 선행사 포함; \'생각하는 것\'.']]
+  );
+  sa+=sentBlock('⑨','Even the most far-fetched ideas have an effect on the world.',
+   'Even the most far-fetched ideas / have an effect on the world.\n아무리 황당한 생각이라도 / 세상에 영향을 미친다.',
+   [['Even','even — \'~조차도\'; 예상 밖의 대상을 포함하는 강조 부사.'],['have an effect on','have an effect on = affect — \'~에 영향을 미치다\'.']]
+  );
+  sa+=sentBlock('⑩','This is one reason why we are so afraid of it: it shakes us to the core.',
+   'This is one reason / why we are so afraid of it: / it shakes us to the core.\n이것이 한 가지 이유이다 / 우리가 그것을 그토록 두려워하는 / 그것은 우리를 근본까지 흔들어 놓는다.',
+   [['관계부사 why','reason why — 선행사 reason + 관계부사 why; that으로 대체 가능.'],['콜론(:)',': — 앞 내용의 구체적 이유·설명 제시.'],['shake ~ to the core','\'~를 근본까지 흔들다\' — 관용 표현.']]
+  );
+  sa+='</div>';
+  return pb+sa;
+ })(),
+ s2:'<div class="stitle"><span class="n">02</span> 문법 총정리 (5개)</div><div class="gs">'
+  +grammarItem('01','not just ~ but also (상관접속사)','③번 <em>not just because it\'s hard, but also because they\'re afraid</em>는 A뿐만 아니라 B도의 상관접속사. A와 B는 문법적으로 동일한 형태여야 한다.','not just[only] A but also B에서 A·B의 병렬 형태 일치 확인.')
+  +grammarItem('02','명령문 — 동사 원형 시작','⑤번 <em>probe even deeper</em>는 동사 원형으로 시작하는 명령문. even은 비교급(deeper)을 강조하는 부사.','명령문 부정형 = Don\'t+동사원형; even/much/far/still + 비교급 강조.')
+  +grammarItem('03','관계부사 why','⑩번 <em>one reason why we are so afraid</em>에서 why는 선행사 reason과 함께 쓰인 관계부사. that으로 대체 가능, 생략도 가능.','the reason why/that/(생략) 모두 허용; for which로도 대체 가능.')
+  +grammarItem('04','전치사 + 동명사','⑧번 <em>worry about thinking</em>에서 전치사 about 뒤에 동명사 thinking이 온다. 전치사 뒤에는 반드시 동명사(V-ing)를 써야 하며 to부정사는 불가.','전치사 뒤 동명사 — about/for/of/in + V-ing; to부정사 불가.')
+  +grammarItem('05','관계대명사 what (생략된 선행사)','⑧번 <em>what we and other people think</em>에서 what은 선행사를 포함한 관계대명사. \'the thing(s) that we think\'로 풀어 쓰기 가능.','what절 = 명사절; 주어·목적어·보어 자리. what vs. that 구별 필수.')
+  +'</div>',
+ s3:'<div class="stitle"><span class="n">03</span> 전문 해석</div><div class="tb">사람들은 게으름이나 무능력 같은 다양한 이유로 비판적으로 생각하지 않을 수 있지만, 두려움도 큰 이유 중 하나이다. 왜 그런가? 사람들은 단지 생각하는 것이 어렵기 때문만이 아니라, 오랫동안 가져온 믿음에 의문을 품게 될까 봐 두렵기 때문에도 생각하고 싶어 하지 않는다.<br><br>당신의 학생들은 정치, 윤리, 철학처럼 매우 논쟁적인 주제에 대해 생각하고 싶어 할 가능성이 높다. 하지만 더 깊이 탐구해보라. 일단 깊이 생각하기 시작하면, 오랫동안 당연하게 여겨온 가정들이 도전을 받게 된다. 사고는 우리가 균형을 잃고 세상을 다른 방식으로 바라봐야 할지도 모른다는 걱정을 하게 만든다.<br><br>우리는 우리 자신과 다른 사람들이 무엇을 생각하는지 신경 쓰기 때문에 생각하는 것을 두려워한다. 아무리 황당한 생각이라도 세상에 영향을 미친다. 이것이 우리가 그것을 그토록 두려워하는 한 가지 이유이다. 그것은 우리를 근본까지 흔들어 놓기 때문이다.</div>',
+ s4:topicBlock(
+  '비판적 사고를 두려워하는 인간의 심리적 원인과 사고의 중요성',
+  '사람들이 비판적 사고를 두려워하는 이유는 기존 믿음과 균형이 흔들릴 것에 대한 두려움 때문이며, 그럼에도 사고는 개인과 세계에 필수적이다.',
+  [['문제 제기','비판적 사고를 꺼리는 이유 — 두려움 (①②③)'],
+   ['심화','깊은 사고가 기존 가정을 흔들어 불안감 유발 (④⑤⑥⑦)'],
+   ['근거 제시','타인의 시선 의식 + 아이디어의 실질적 영향력 (⑧⑨)'],
+   ['결론','사고가 두려운 이유 = 우리를 근본까지 흔들기 때문 (⑩)']]
+ ),
+ s5:buildQuiz(3,[
+  {type:'TOPIC INFERENCE · 주제 추론',q:'다음 글의 주제로 가장 적절한 것은?',ex:'People may not think critically… This is one reason why we are so afraid of it: it shakes us to the core.',
+   choices:['비판적 사고 능력을 키우는 구체적 방법','게으름이 학습 능력에 미치는 영향','기존 믿음에 도전하는 사고를 두려워하는 심리적 원인','논쟁적 주제가 교실 토론에서 중요한 이유','아이디어가 세상에 영향을 미치는 메커니즘'],ans:2,exp:'비판적 사고를 두려워하는 이유가 기존 믿음과 균형이 흔들릴 것에 대한 두려움임을 논리적으로 전개한다.'},
+  {type:'BLANK INFERENCE · 빈칸 추론',q:'빈칸에 들어갈 말로 가장 적절한 것은?',ex:'This is one reason why we are so afraid of it: it ________ us to the core.',
+   choices:['comforts','connects','shakes','guides','inspires'],ans:2,exp:'shakes us to the core = \'근본까지 흔들어 놓다\'. 사고에 대한 두려움의 원인을 강렬하게 표현.'},
+  {type:'GRAMMAR ERROR · 어법 오류',q:'밑줄 친 부분 중 어법상 틀린 것은?',ex:'People ①may not think critically … not just ②because it\'s hard … it will ③make them to question … long-held ④assumptions are challenged … This is one reason ⑤why we are afraid.',
+   choices:['may not think','because it\'s hard','make them to question','assumptions are challenged','why we are afraid'],ans:2,exp:'make+O+동사원형이 올바른 구조. make them to question → make them question으로 수정해야 한다. ③이 정답.'},
+  {type:'CONTENT CHECK · 내용 불일치',q:'윗글의 내용과 일치하지 않는 것은?',ex:'',
+   choices:['사람들이 비판적으로 생각하지 않는 이유 중 하나는 두려움이다.','깊이 생각하면 오랫동안 당연시된 가정들이 도전을 받는다.','사람들은 생각이 어렵기 때문에만 생각을 꺼린다.','아무리 황당한 생각도 세상에 영향을 미칠 수 있다.','사고는 우리를 근본까지 흔드는 힘이 있다.'],ans:2,exp:'③에서 \'단지 어렵기 때문만이 아니라(not just because)\' 두렵기 때문이기도 하다고 명시. ③은 어렵기 때문만이라 했으므로 불일치.'},
+  {type:'TEXT ORDER · 글의 순서',q:'주어진 문장에 이어질 글의 순서로 가장 적절한 것은?',ex:'주어진: People may not think critically … but fear is a big one.\n(A) Thought makes us worry … We worry because we care about what we think.\n(B) Why is that? People don\'t want to think not just because it\'s hard…\n(C) But probe even deeper. Once we start thinking deeply, long-held assumptions are challenged.',
+   choices:['(A)-(B)-(C)','(B)-(A)-(C)','(B)-(C)-(A)','(C)-(A)-(B)','(C)-(B)-(A)'],ans:2,exp:'두려움 제기(주어진)→(B) 이유 설명→(C) 더 깊은 탐구·가정 도전→(A) 걱정·타인 의식의 심리.'}
+ ])
+};
+
+// ───────────────────────────────────────────────
+// 4-G  Coopetition in Sport  (10문장)
+// ───────────────────────────────────────────────
+P[4]={
+ num:'4-G', title:'Coopetition in Sport',
+ s1:(function(){
+  var pb='<div class="pbox"><p class="ptext">'
+   +'<span class="sn">①</span>A sport ecosystem exists based on the type and rate of coopetition existing. '
+   +'<span class="sn">②</span>Coopetition is defined as "the simultaneous pursuit of cooperation and competition among firms to leverage strategically important resources for superior value creation purposes". '
+   +'<span class="sn">③</span>It is a useful way to understand the dynamic nature of sport businesses which need to collaborate for resource efficiency purposes but potentially compete with each other. '
+   +'<span class="sn">④</span>This special relationship should be managed properly due to trust and confidence issues being paramount. '
+   +'<span class="sn">⑤</span>It can be challenging to be collaborative and competitive in sport as they involve different forms of behaviour. '
+   +'<span class="sn">⑥</span>This means a careful balancing act may be required in terms of the amount of emphasis placed on each activity. '
+   +'<span class="sn">⑦</span>Often sport managers will try to be more competitive due to performance reasons and less collaborative. '
+   +'<span class="sn">⑧</span>By necessity they may need to share information but do so in a cautious manner. '
+   +'<span class="sn">⑨</span>This means it might be better to have plans in place about how to pursue both simultaneously. '
+   +'<span class="sn">⑩</span>This will ensure one is not neglected at the expense of the other.'
+   +'</p></div>';
+  var sa='<div class="stitle"><span class="n">01</span> 문장별 문법 분석 — 전 문장</div><div class="sa">';
+  sa+=sentBlock('①','A sport ecosystem exists based on the type and rate of coopetition existing.',
+   'A sport ecosystem exists / based on the type and rate / of coopetition existing.\n스포츠 생태계는 존재한다 / 유형과 비율에 기반하여 / 존재하는 쿠피티션의.',
+   [['분사구문','based on — \'~에 기반하여\'; 과거분사 부사구.'],['분사 후치수식','coopetition existing — 현재분사 existing이 coopetition을 수식.']]
+  );
+  sa+=sentBlock('②','Coopetition is defined as "the simultaneous pursuit of cooperation and competition among firms to leverage strategically important resources for superior value creation purposes".',
+   'Coopetition is defined as / "the simultaneous pursuit of cooperation and competition / among firms / to leverage … resources / for superior value creation."\n쿠피티션은 정의된다 / "협력과 경쟁을 동시에 추구하는 것으로 / 기업들 사이에서 / 전략적으로 중요한 자원을 활용하기 위해 / 우월한 가치 창출을 위해."',
+   [['수동태(정의)','is defined as — define A as B의 수동형. 학술 정의 표현.'],['to부정사(목적)','to leverage — \'활용하기 위해\'; 부사적 용법.']]
+  );
+  sa+=sentBlock('③','It is a useful way to understand the dynamic nature of sport businesses which need to collaborate for resource efficiency purposes but potentially compete with each other.',
+   'It is a useful way / to understand the dynamic nature / of sport businesses / which need to collaborate … / but potentially compete with each other.\n그것은 유용한 방법이다 / 역동적인 특성을 이해하는 / 스포츠 비즈니스의 / 협력해야 하지만 / 잠재적으로 서로 경쟁하는.',
+   [['to부정사(형용사)','a useful way to understand — way를 수식하는 형용사적 용법.'],['관계대명사 which','sport businesses which need — 선행사 수식.'],['대조','need to collaborate but … compete — but으로 협력·경쟁 대조.']]
+  );
+  sa+=sentBlock('④','This special relationship should be managed properly due to trust and confidence issues being paramount.',
+   'This special relationship / should be managed properly / due to trust and confidence issues / being paramount.\n이 특별한 관계는 / 적절히 관리되어야 한다 / 신뢰와 확신 문제 때문에 / 가장 중요하기 때문에.',
+   [['조동사 should','should be managed — 조동사+수동태; 당위·의무.'],['due to + 동명사','due to ~ being paramount — 전치사 due to 뒤 동명사구.']]
+  );
+  sa+=sentBlock('⑤','It can be challenging to be collaborative and competitive in sport as they involve different forms of behaviour.',
+   'It can be challenging / to be collaborative and competitive / in sport / as they involve different forms of behaviour.\n어려울 수 있다 / 협력적이면서 경쟁적인 것이 / 스포츠에서 / 그것들이 서로 다른 형태의 행동을 수반하기 때문에.',
+   [['가주어 It','It … to be — It는 가주어, to be 이하가 진주어.'],['as','as — 이유의 접속사(=because); \'~이기 때문에\'.']]
+  );
+  sa+=sentBlock('⑥','This means a careful balancing act may be required in terms of the amount of emphasis placed on each activity.',
+   'This means / a careful balancing act may be required / in terms of the amount of emphasis / placed on each activity.\n이것은 의미한다 / 신중한 균형 잡기가 필요할 수 있음을 / 강조의 양이라는 측면에서 / 각 활동에 두어지는.',
+   [['수동태(조동사)','may be required — 조동사+수동태.'],['분사 후치수식','emphasis placed on — 과거분사가 명사 후치 수식.']]
+  );
+  sa+=sentBlock('⑦','Often sport managers will try to be more competitive due to performance reasons and less collaborative.',
+   'Often sport managers will try / to be more competitive / due to performance reasons / and less collaborative.\n스포츠 관리자들은 종종 노력할 것이다 / 더 경쟁적이 되기 위해 / 성과상의 이유로 / 그리고 덜 협력적으로.',
+   [['to부정사(목적)','to be more competitive — 목적 부사적 용법.'],['병렬','more competitive … and less collaborative — and로 연결된 형용사 비교급 병렬.']]
+  );
+  sa+=sentBlock('⑧','By necessity they may need to share information but do so in a cautious manner.',
+   'By necessity / they may need to share information / but do so / in a cautious manner.\n필요에 의해 / 그들은 정보를 공유해야 할 수도 있다 / 하지만 그렇게 한다 / 신중한 방식으로.',
+   [['대동사 do so','do so — 앞의 동사구(share information)를 대신.'],['in a ~ manner','in a cautious manner = cautiously — 방식 부사구.']]
+  );
+  sa+=sentBlock('⑨','This means it might be better to have plans in place about how to pursue both simultaneously.',
+   'This means / it might be better / to have plans in place / about how to pursue both simultaneously.\n이것은 의미한다 / 더 나을 수 있음을 / 계획을 마련해 두는 것이 / 둘을 동시에 추구하는 방법에 대해.',
+   [['가주어 it','it might be better to have — It는 가주어, to have 이하가 진주어.'],['how to + 동사원형','how to pursue — \'어떻게 ~할지\'; 간접의문문.']]
+  );
+  sa+=sentBlock('⑩','This will ensure one is not neglected at the expense of the other.',
+   'This will ensure / one is not neglected / at the expense of the other.\n이것은 보장할 것이다 / 하나가 무시되지 않도록 / 다른 하나의 희생으로.',
+   [['ensure+(that)절','ensure (that) one is not neglected — that 생략된 목적어절.'],['at the expense of','\'~을 희생하여, ~을 대가로\' — 관용 표현.']]
+  );
+  sa+='</div>';
+  return pb+sa;
+ })(),
+ s2:'<div class="stitle"><span class="n">02</span> 문법 총정리 (5개)</div><div class="gs">'
+  +grammarItem('01','수동태 정의구문 — be defined as','②번 <em>Coopetition is defined as ~</em>는 학술 텍스트에서 핵심 개념을 정의할 때 쓰는 수동태. define A as B의 수동형.','define A as B 수동 전환; be known as / be referred to as 등 유사 표현 비교.')
+  +grammarItem('02','동명사 의미상 주어 — due to ~ being','④번 <em>due to trust and confidence issues being paramount</em>에서 due to는 전치사로 동명사구를 취함. issues가 being의 의미상 주어.','due to/because of 뒤 동명사; because/since 뒤 절 구조와 구별.')
+  +grammarItem('03','to부정사 목적 — to leverage','②번 <em>to leverage strategically important resources</em>는 목적을 나타내는 to부정사 부사적 용법.','to부정사 목적(~하기 위해) vs. 결과(~해서 결국).')
+  +grammarItem('04','분사 후치 수식 — placed on','⑥번 <em>emphasis placed on each activity</em>에서 과거분사 placed가 명사 emphasis를 후치 수식. which is placed on으로 풀어 쓰기 가능.','현재분사(능동)/과거분사(수동) 구별 — emphasis는 수동 관계이므로 placed.')
+  +grammarItem('05','ensure + (that)절','⑩번 <em>ensure one is not neglected</em>에서 that 생략된 목적어절. ensure = \'~을 보장하다\'. make sure (that)과 동의.','ensure (that)+절; insure(보험 들다)와 혼동 주의.')
+  +'</div>',
+ s3:'<div class="stitle"><span class="n">03</span> 전문 해석</div><div class="tb">스포츠 생태계는 존재하는 쿠피티션의 유형과 비율에 기반하여 존재한다. 쿠피티션은 "우월한 가치 창출을 목적으로 전략적으로 중요한 자원을 활용하기 위해 기업들 사이에서 협력과 경쟁을 동시에 추구하는 것"으로 정의된다. 이것은 자원 효율성을 위해 협력해야 하지만 잠재적으로 서로 경쟁하는 스포츠 비즈니스의 역동적인 특성을 이해하는 유용한 방법이다.<br><br>신뢰와 확신 문제가 가장 중요하기 때문에 이 특별한 관계는 적절히 관리되어야 한다. 협력과 경쟁은 서로 다른 형태의 행동을 수반하기 때문에 스포츠에서 이 두 가지를 동시에 유지하는 것은 어려울 수 있다. 이것은 각 활동에 두는 강조의 양 측면에서 신중한 균형 잡기가 필요할 수 있음을 의미한다.<br><br>스포츠 관리자들은 종종 성과상의 이유로 더 경쟁적이 되려 하고 덜 협력적이 되려 한다. 필요에 의해 그들은 정보를 공유해야 할 수도 있지만, 신중한 방식으로 그렇게 한다. 이것은 두 가지를 동시에 추구하는 방법에 대한 계획을 마련해 두는 것이 더 나을 수 있음을 의미한다. 이것은 하나가 다른 하나의 희생으로 무시되지 않도록 보장할 것이다.</div>',
+ s4:topicBlock(
+  '스포츠 생태계에서 협력과 경쟁의 균형(쿠피티션) 관리',
+  '스포츠 조직은 협력과 경쟁을 동시에 추구하는 쿠피티션 관계를 신중하게 균형 있게 관리해야 하며, 어느 하나도 희생되지 않도록 계획이 필요하다.',
+  [['개념 정의','쿠피티션의 정의와 스포츠 생태계에서의 역할 (①②③)'],
+   ['문제 제기','관계 관리의 어려움 — 신뢰 문제·행동 방식의 차이 (④⑤)'],
+   ['현실과 과제','균형 필요; 관리자는 경쟁 편향 경향 (⑥⑦⑧)'],
+   ['해결책·결론','사전 계획으로 양쪽 모두 추구; 하나가 희생되지 않도록 (⑨⑩)']]
+ ),
+ s5:buildQuiz(4,[
+  {type:'TOPIC INFERENCE · 주제 추론',q:'다음 글의 주제로 가장 적절한 것은?',ex:'A sport ecosystem exists… This will ensure one is not neglected at the expense of the other.',
+   choices:['스포츠 기업 간 경쟁이 성과에 미치는 긍정적 영향','스포츠 조직에서 신뢰 구축을 위한 커뮤니케이션 전략','스포츠 생태계에서 협력과 경쟁의 균형(쿠피티션) 관리','자원 공유가 스포츠 산업 발전에 미치는 경제적 효과','스포츠 관리자의 의사결정 유형과 성과의 상관관계'],ans:2,exp:'쿠피티션 개념을 정의하고 협력과 경쟁의 균형을 신중하게 관리해야 함을 일관되게 주장한다.'},
+  {type:'BLANK INFERENCE · 빈칸 추론',q:'빈칸에 들어갈 말로 가장 적절한 것은?',ex:'This will ensure one is not ________ at the expense of the other.',
+   choices:['celebrated','replaced','neglected','evaluated','promoted'],ans:2,exp:'neglect = \'무시하다, 소홀히 하다\'. 협력·경쟁 중 하나가 다른 하나의 희생으로 소홀해지지 않도록 보장한다는 문맥.'},
+  {type:'GRAMMAR ERROR · 어법 오류',q:'밑줄 친 부분 중 어법상 틀린 것은?',ex:'Coopetition ①is defined as … sport businesses which ②need to collaborate … trust issues ③being paramount … a balancing act ④may be required … one ⑤is not neglecting.',
+   choices:['is defined as','need to collaborate','being paramount','may be required','is not neglecting'],ans:4,exp:'ensure (that) one is not neglected — 수동태(neglected)가 올바름. neglecting(능동 진행)은 문맥상 부적절. ⑤가 정답.'},
+  {type:'CONTENT CHECK · 내용 불일치',q:'윗글의 내용과 일치하지 않는 것은?',ex:'',
+   choices:['쿠피티션은 협력과 경쟁을 동시에 추구하는 것으로 정의된다.','스포츠 비즈니스는 자원 효율성을 위해 협력할 필요가 있다.','스포츠 관리자들은 협력보다 경쟁을 더 중시하는 경향이 있다.','정보 공유는 어떤 경우에도 스포츠 조직에서 허용되지 않는다.','사전 계획이 협력과 경쟁의 균형을 유지하는 데 도움이 된다.'],ans:3,exp:'⑧에서 관리자들은 \'필요에 의해(by necessity)\' 신중하게 정보를 공유한다고 했다. ④는 불일치.'},
+  {type:'TEXT ORDER · 글의 순서',q:'주어진 문장에 이어질 글의 순서로 가장 적절한 것은?',ex:'주어진: A sport ecosystem exists…\n(A) This means a careful balancing act may be required … Often sport managers will try to be more competitive.\n(B) Coopetition is defined as "the simultaneous pursuit…"\n(C) This special relationship should be managed properly … It can be challenging to be collaborative and competitive.',
+   choices:['(A)-(B)-(C)','(A)-(C)-(B)','(B)-(C)-(A)','(B)-(A)-(C)','(C)-(B)-(A)'],ans:2,exp:'생태계 언급(주어진)→(B) 쿠피티션 정의→(C) 관계 관리 어려움→(A) 균형 필요·관리자 경향.'}
+ ])
+};
+
+// ───────────────────────────────────────────────
+// 4-1  Knowledge as the Key  (6문장)
+// ───────────────────────────────────────────────
+P[5]={
+ num:'4-1', title:'Knowledge as the Key to Food and Energy',
+ s1:(function(){
+  var pb='<div class="pbox"><p class="ptext">'
+   +'<span class="sn">①</span>There\'s a saying that "you can\'t eat information." '
+   +'<span class="sn">②</span>That may be so, but the food we eat today is the fruit of thousands of years of increasingly high-quality information — the knowledge of how to farm — what seeds, what tools and how to use them, what times of year, what irrigation, what sequence of one crop after another on the same land. '
+   +'<span class="sn">③</span>What we eat is solar energy, filtered, concentrated, and distilled through the lens of human knowledge. '
+   +'<span class="sn">④</span>The energy the Earth receives from the sun each year has remained more or less constant through all of human civilization. '
+   +'<span class="sn">⑤</span>What\'s allowed us to flourish is our increasingly sophisticated knowledge of how to capture an ever-growing but still tiny fraction of that energy in a form that can fuel our bodies. '
+   +'<span class="sn">⑥</span>Every step in the advancement of our knowledge has brought with it an increase in the amount of energy we can tap into.'
+   +'</p></div>';
+  var sa='<div class="stitle"><span class="n">01</span> 문장별 문법 분석 — 전 문장</div><div class="sa">';
+  sa+=sentBlock('①','There\'s a saying that "you can\'t eat information."',
+   'There\'s a saying / that "you can\'t eat information."\n~라는 말이 있다 / "정보는 먹을 수 없다."',
+   [['동격 that','a saying that ~ — 명사 saying의 내용을 설명하는 동격절.'],['There is 구문','There\'s — 존재를 나타내는 유도부사 there.']]
+  );
+  sa+=sentBlock('②','That may be so, but the food we eat today is the fruit of thousands of years of increasingly high-quality information — the knowledge of how to farm — what seeds, what tools and how to use them, what times of year, what irrigation, what sequence of one crop after another on the same land.',
+   'That may be so, / but the food we eat today / is the fruit of thousands of years of information — / the knowledge of how to farm / — what seeds, what tools, what times, what irrigation …\n그 말이 맞을 수도 있다 / 하지만 오늘날 우리가 먹는 음식은 / 수천 년에 걸친 정보의 산물이다 — / 농사짓는 방법에 대한 지식 / — 어떤 씨앗, 어떤 도구, 어느 시기, 어떤 관개 …',
+   [['역접 but','That may be so, but ~ — 앞을 인정하면서 반박.'],['관계대명사 생략','the food (that) we eat — 목적격 관계대명사 that 생략.'],['대시(—)','설명·열거를 위한 파격 구문.']]
+  );
+  sa+=sentBlock('③','What we eat is solar energy, filtered, concentrated, and distilled through the lens of human knowledge.',
+   'What we eat / is solar energy, / filtered, concentrated, and distilled / through the lens of human knowledge.\n우리가 먹는 것은 / 태양 에너지이다 / 걸러지고, 농축되고, 증류된 / 인간 지식이라는 렌즈를 통해.',
+   [['관계대명사 what','What we eat — 선행사 포함 관계대명사; 문장 주어 역할.'],['분사구문','filtered, concentrated, and distilled — 과거분사구; solar energy 후치 수식.']]
+  );
+  sa+=sentBlock('④','The energy the Earth receives from the sun each year has remained more or less constant through all of human civilization.',
+   'The energy / (that) the Earth receives from the sun each year / has remained more or less constant / through all of human civilization.\n에너지는 / 지구가 매년 태양으로부터 받는 / 다소 일정하게 유지되어 왔다 / 인류 문명 전체를 통틀어.',
+   [['관계대명사 생략','(that) the Earth receives — 목적격 관계대명사 생략.'],['현재완료','has remained — 과거부터 현재까지 지속.']]
+  );
+  sa+=sentBlock('⑤','What\'s allowed us to flourish is our increasingly sophisticated knowledge of how to capture an ever-growing but still tiny fraction of that energy in a form that can fuel our bodies.',
+   'What\'s allowed us to flourish / is our increasingly sophisticated knowledge / of how to capture / an ever-growing but still tiny fraction of that energy.\n우리가 번성하도록 허용해 온 것은 / 우리의 점점 더 정교해진 지식이다 / 어떻게 포착하는지에 관한 / 그 에너지의 점점 증가하지만 여전히 미미한 부분을.',
+   [['관계대명사 what','What\'s allowed us — 주어 역할의 what절(What has allowed의 축약).'],['관계부사 how','knowledge of how to capture — \'어떻게 ~하는지\'의 간접의문문.']]
+  );
+  sa+=sentBlock('⑥','Every step in the advancement of our knowledge has brought with it an increase in the amount of energy we can tap into.',
+   'Every step in the advancement of our knowledge / has brought with it / an increase in the amount of energy / we can tap into.\n우리 지식의 발전에서 모든 한 걸음은 / 함께 가져왔다 / 에너지 양의 증가를 / 우리가 활용할 수 있는.',
+   [['현재완료','has brought — 지식 발전과 에너지 증가의 지속적 상관관계.'],['관계대명사 생략','energy (that) we can tap into — 목적격 관계대명사 생략.']]
+  );
+  sa+='</div>';
+  return pb+sa;
+ })(),
+ s2:'<div class="stitle"><span class="n">02</span> 문법 총정리 (5개)</div><div class="gs">'
+  +grammarItem('01','동격 that — a saying that','①번 <em>a saying that "you can\'t eat information"</em>에서 that은 명사 saying의 내용을 구체화하는 동격절. fact/idea/belief/news 등 추상명사 뒤에 사용.','동격 that vs. 관계대명사 that — 동격 that 뒤는 완전한 절, 관계대명사 that 뒤는 불완전한 절.')
+  +grammarItem('02','분사구문 — filtered, concentrated, distilled','③번 <em>filtered, concentrated, and distilled</em>는 solar energy를 수식하는 과거분사구. \'which is filtered…\'로 풀어 쓰기 가능.','수식 받는 명사와 분사의 능동/수동 관계 파악 — solar energy는 수동 관계이므로 과거분사.')
+  +grammarItem('03','관계대명사 what — 주어 역할','③⑤번 <em>What we eat / What\'s allowed us</em>에서 what은 선행사를 포함한 관계대명사로 문장 주어 역할. 단수 취급.','what절은 단수 동사; what vs. that/which — what은 선행사 불필요.')
+  +grammarItem('04','현재완료 — has remained / has brought','④⑥번 <em>has remained / has brought</em>은 과거부터 현재까지 지속·완료. through all of human civilization이 지속성을 강조.','현재완료 vs. 단순과거 — 명백한 과거 시점 부사(yesterday, in 1990)와는 현재완료 공존 불가.')
+  +grammarItem('05','관계부사 how — knowledge of how to','⑤번 <em>knowledge of how to capture</em>에서 how는 간접의문문. how+to부정사 = how+주어+should+동사로 바꿔 쓰기 가능.','의문사+to부정사(how to/what to/where to) — 명사구로 기능; 주어·목적어·보어 자리 가능.')
+  +'</div>',
+ s3:'<div class="stitle"><span class="n">03</span> 전문 해석</div><div class="tb">"정보는 먹을 수 없다"는 말이 있다. 그 말이 맞을 수도 있다. 하지만 오늘날 우리가 먹는 음식은 수천 년에 걸쳐 점점 더 높은 수준으로 발전해온 정보의 산물이다. 그 정보란 어떻게 농사를 지어야 하는가에 대한 지식이다. 어떤 씨앗을, 어떤 도구를 어떻게 사용하는지를, 일 년 중 어느 시기에, 어떻게 관개를 하는지를, 같은 땅에서 한 작물 다음에 또 다른 작물을 어떤 순서로 심는지를.<br><br>우리가 먹는 것은 태양 에너지로, 인간 지식이라는 렌즈를 통해 걸러지고 농축되고 증류된 것이다. 지구가 매년 태양으로부터 받는 에너지의 양은 인류 문명 전체를 통틀어 다소 일정하게 유지되어 왔다. 우리가 번성할 수 있었던 것은, 우리 몸에 연료를 공급할 수 있는 형태로 그 에너지의 점점 증가하지만 여전히 미미한 부분을 포착하는 방법에 대한 우리의 점점 더 정교해진 지식 덕분이다. 우리 지식의 발전에서 모든 한 걸음은 우리가 활용할 수 있는 에너지 양의 증가를 함께 가져왔다.</div>',
+ s4:topicBlock(
+  '인류 번성의 핵심 동력으로서 지식의 축적과 에너지 활용의 관계',
+  '정보는 직접 먹을 수 없지만 인간이 태양 에너지를 효율적으로 활용할 수 있게 된 것은 지식의 발전 덕분이며, 지식의 진보가 곧 에너지 활용 능력의 증대를 의미한다.',
+  [['역설적 도입','\"정보는 먹을 수 없다\" → 하지만 음식은 지식의 산물 (①②)'],
+   ['핵심 주장','음식 = 인간 지식으로 걸러진 태양 에너지 (③)'],
+   ['근거','태양 에너지는 일정; 번성의 핵심은 정교해진 지식 (④⑤)'],
+   ['결론','지식 발전 = 활용 가능한 에너지 증가 (⑥)']]
+ ),
+ s5:buildQuiz(5,[
+  {type:'TOPIC INFERENCE · 주제 추론',q:'다음 글의 주제로 가장 적절한 것은?',ex:'"you can\'t eat information."… Every step … has brought with it an increase in the amount of energy we can tap into.',
+   choices:['태양 에너지가 지구 생태계에 미치는 영향','농업 기술의 역사적 발전 과정','인류의 번성을 가능하게 한 지식과 에너지 활용의 관계','정보화 사회에서 음식 생산 방식의 변화','현대 농업이 환경에 미치는 긍정적·부정적 영향'],ans:2,exp:'지식의 발전이 태양 에너지를 효율적으로 활용하게 해주었고, 이것이 인류 번성의 핵심임을 일관되게 주장한다.'},
+  {type:'BLANK INFERENCE · 빈칸 추론',q:'빈칸에 들어갈 말로 가장 적절한 것은?',ex:'What\'s allowed us to flourish is our increasingly ________ knowledge of how to capture…',
+   choices:['ancient','simplified','sophisticated','limited','uniform'],ans:2,exp:'sophisticated = \'정교한, 고도화된\'. increasingly와 함께 지식의 질적 향상을 표현.'},
+  {type:'GRAMMAR ERROR · 어법 오류',q:'밑줄 친 부분 중 어법상 틀린 것은?',ex:'the food we eat today ①is the fruit … What we eat ②is solar energy … The energy ③the Earth receives … ④have remained constant … Every step … ⑤has brought.',
+   choices:['is the fruit','is solar energy','the Earth receives','have remained','has brought'],ans:3,exp:'주어 The energy는 단수이므로 have remained → has remained. ④가 정답 오류.'},
+  {type:'CONTENT CHECK · 내용 불일치',q:'윗글의 내용과 일치하지 않는 것은?',ex:'',
+   choices:['"정보는 먹을 수 없다"는 말로 글이 시작된다.','오늘날 우리가 먹는 음식은 수천 년간 농업 지식의 산물이다.','지구가 태양으로부터 받는 에너지의 양은 문명에 따라 크게 변화해왔다.','인류의 번성은 에너지를 포착하는 정교한 지식 덕분이다.','지식의 모든 발전 단계는 활용 가능한 에너지 증가를 가져왔다.'],ans:2,exp:'④에서 지구가 받는 태양 에너지는 \'more or less constant(다소 일정)\'. ③은 크게 변화했다 했으므로 불일치.'},
+  {type:'TEXT ORDER · 글의 순서',q:'주어진 문장에 이어질 글의 순서로 가장 적절한 것은?',ex:'주어진: There\'s a saying that "you can\'t eat information."\n(A) The energy the Earth receives … has remained constant … What\'s allowed us to flourish is our sophisticated knowledge.\n(B) That may be so, but the food we eat today is the fruit of thousands of years of information.\n(C) What we eat is solar energy, filtered, concentrated, and distilled through the lens of human knowledge.',
+   choices:['(A)-(B)-(C)','(A)-(C)-(B)','(B)-(C)-(A)','(B)-(A)-(C)','(C)-(A)-(B)'],ans:2,exp:'역설 도입(주어진)→(B) 반박·음식은 지식의 산물→(C) 음식=태양 에너지+지식→(A) 에너지 일정·지식의 역할 강조.'}
+ ])
+};
+
+// ───────────────────────────────────────────────
+// 4-2  Journalism Belongs to the People  (5문장)
+// ───────────────────────────────────────────────
+P[6]={
+ num:'4-2', title:'Journalism Belongs to the People',
+ s1:(function(){
+  var pb='<div class="pbox"><p class="ptext">'
+   +'<span class="sn">①</span>Increased community engagement by professional journalists, on their own, will not solve the problem of making the news more relevant to everyone because traditional news organizations already have abandoned many communities, leaving behind news deserts. '
+   +'<span class="sn">②</span>In those places, citizens must take up the responsibility for discovering information, holding the powerful accountable, and telling the news for themselves and their neighbors. '
+   +'<span class="sn">③</span>The democratization of information — through the disruptions caused by computers and the internet — allows citizens to retake control of local news in ways that never have existed before, and it calls them to take greater care in the gathering and dissemination of what they discover or think they know. '
+   +'<span class="sn">④</span>Journalism, perhaps like never before, belongs to the people rather than to professional journalists, wealthy publishers, or even corporate shareholders. '
+   +'<span class="sn">⑤</span>The same technology that has shifted the balance of power toward the people gives them the tools to act as broadcasters and publishers of information essential to their immediate community — and, more critically, to serve as gatekeepers to information for other people around them.'
+   +'</p></div>';
+  var sa='<div class="stitle"><span class="n">01</span> 문장별 문법 분석 — 전 문장</div><div class="sa">';
+  sa+=sentBlock('①','Increased community engagement by professional journalists, on their own, will not solve the problem of making the news more relevant to everyone because traditional news organizations already have abandoned many communities, leaving behind news deserts.',
+   'Increased community engagement … / on their own, will not solve the problem / of making the news more relevant / because … have abandoned many communities, / leaving behind news deserts.\n전문 기자들의 증가된 지역 사회 참여는 / 단독으로는 문제를 해결하지 못할 것이다 / 뉴스를 더 관련성 있게 만드는 / 왜냐하면 이미 많은 지역사회를 버렸기 때문에 / 뉴스 사막을 남겨두고.',
+   [['동명사','the problem of making — 전치사 of 뒤 동명사.'],['분사구문','leaving behind news deserts — 결과의 분사구문.'],['현재완료','have abandoned — 과거 행동의 현재 결과 강조.']]
+  );
+  sa+=sentBlock('②','In those places, citizens must take up the responsibility for discovering information, holding the powerful accountable, and telling the news for themselves and their neighbors.',
+   'In those places, / citizens must take up the responsibility / for discovering information, / holding the powerful accountable, / and telling the news.\n그런 곳에서는 / 시민들이 책임을 져야 한다 / 정보를 발굴하고 / 권력자들에게 책임을 묻고 / 뉴스를 전달하는.',
+   [['병렬 동명사','for discovering / holding / telling — 전치사 for 뒤 세 동명사 병렬.'],['hold ~ accountable','hold the powerful accountable — hold+O+형용사; 5형식.']]
+  );
+  sa+=sentBlock('③','The democratization of information — through the disruptions caused by computers and the internet — allows citizens to retake control of local news in ways that never have existed before, and it calls them to take greater care in the gathering and dissemination of what they discover or think they know.',
+   'The democratization of information / allows citizens to retake control / in ways that never have existed before, / and it calls them to take greater care / in the gathering and dissemination / of what they discover.\n정보의 민주화는 / 시민들이 통제권을 되찾을 수 있게 한다 / 이전에 존재한 적 없는 방식으로 / 그리고 더 큰 주의를 기울이도록 촉구한다 / 수집과 전파에서 / 그들이 발견하는 것의.',
+   [['allow+O+to-V','allows citizens to retake — O가 ~하도록 허용하다.'],['관계대명사 that','ways that never have existed — 현재완료 관계절.'],['관계대명사 what','what they discover — 선행사 포함; \'발견하는 것\'.']]
+  );
+  sa+=sentBlock('④','Journalism, perhaps like never before, belongs to the people rather than to professional journalists, wealthy publishers, or even corporate shareholders.',
+   'Journalism, perhaps like never before, / belongs to the people / rather than to professional journalists, / wealthy publishers, or even corporate shareholders.\n저널리즘은, 아마도 전례 없이, / 사람들의 것이다 / 전문 기자들이 아니라 / 부유한 출판사들이나 기업 주주들도 아닌.',
+   [['rather than','A rather than B — B가 아니라 A; 대조 강조.'],['삽입구','perhaps like never before — 부사구 삽입; 강조 표현.']]
+  );
+  sa+=sentBlock('⑤','The same technology that has shifted the balance of power toward the people gives them the tools to act as broadcasters and publishers of information essential to their immediate community — and, more critically, to serve as gatekeepers to information for other people around them.',
+   'The same technology / that has shifted the balance of power / gives them the tools / to act as broadcasters and publishers … / and … to serve as gatekeepers.\n같은 기술이 / 권력 균형을 이동시킨 / 도구를 제공한다 / 방송인·출판인으로 활동하는 / 그리고 정보 문지기 역할을 하는.',
+   [['관계대명사 that','technology that has shifted — 주격 관계대명사.'],['to부정사 병렬','to act … and to serve — 두 to부정사 병렬; the tools 수식.'],['분사 후치수식','information essential — 형용사 essential이 information 후치 수식.']]
+  );
+  sa+='</div>';
+  return pb+sa;
+ })(),
+ s2:'<div class="stitle"><span class="n">02</span> 문법 총정리 (5개)</div><div class="gs">'
+  +grammarItem('01','동명사 주어 — the problem of making','①번 <em>the problem of making the news more relevant</em>에서 전치사 of 뒤에 동명사 making. 전치사 뒤에는 반드시 V-ing.','전치사 뒤 동명사 — be responsible for -ing / be capable of -ing 숙어 패턴.')
+  +grammarItem('02','분사구문 — leaving behind','①번 <em>leaving behind news deserts</em>는 결과를 나타내는 분사구문. and left behind로 바꿔 쓰기 가능.','현재분사 분사구문 — 동시동작/연속동작/결과 해석; 의미상 주어 확인.')
+  +grammarItem('03','allow / call + O + to-V','③번 <em>allows citizens to retake / calls them to take</em>는 O+to부정사 5형식. allow/call/enable/encourage/force 등이 이 패턴.','allow+O+to-V vs. make+O+V원형 — to 유무 구별.')
+  +grammarItem('04','현재완료 — have existed / has shifted','③⑤번 <em>never have existed / has shifted</em>는 과거부터 현재까지의 상태·변화. never/already/yet/before 등의 부사와 호응.','현재완료 시제 부사 호응; 단순과거와 구별.')
+  +grammarItem('05','to부정사 병렬 — to act & to serve','⑤번 <em>to act as broadcasters … and … to serve as gatekeepers</em>에서 두 to부정사가 and로 연결되어 tools를 수식하는 형용사적 병렬.','병렬구조에서 and 앞뒤 형태 일치 — to act and (to) serve; 두 번째 to 생략 가능.')
+  +'</div>',
+ s3:'<div class="stitle"><span class="n">03</span> 전문 해석</div><div class="tb">전문 기자들의 증가된 지역 사회 참여만으로는 뉴스를 모든 사람에게 더 관련성 있게 만드는 문제를 해결하지 못할 것이다. 왜냐하면 전통적인 뉴스 조직들은 이미 많은 지역사회를 버려 뉴스 사막을 남겨두었기 때문이다. 그런 곳에서는 시민들이 직접 정보를 발굴하고, 권력자들에게 책임을 물으며, 자신과 이웃들을 위해 뉴스를 전달하는 책임을 져야 한다.<br><br>컴퓨터와 인터넷으로 인한 혁신을 통한 정보의 민주화는 시민들이 이전에는 존재한 적 없는 방식으로 지역 뉴스의 통제권을 되찾을 수 있게 해준다. 그리고 그들이 발견하거나 안다고 생각하는 것을 수집하고 전파하는 데 더 큰 주의를 기울이도록 촉구한다. 저널리즘은 아마도 전례 없이, 전문 기자나 부유한 출판사, 심지어 기업 주주들이 아닌 사람들의 것이 되었다.<br><br>권력 균형을 사람들 쪽으로 이동시킨 바로 그 기술은 그들에게 자신의 즉각적인 지역사회에 필수적인 정보의 방송인이자 출판인으로 활동할 도구를 제공한다. 그리고 더 결정적으로는, 주변 다른 사람들에게 정보의 문지기 역할을 하도록 해준다.</div>',
+ s4:topicBlock(
+  '디지털 기술로 인한 정보 민주화와 시민 저널리즘의 부상',
+  '전통 언론이 많은 지역사회를 외면한 상황에서, 디지털 기술이 가능하게 한 정보 민주화를 통해 저널리즘이 전문가가 아닌 시민의 영역이 되었다.',
+  [['문제 제기','전문 기자의 참여만으로는 부족 — 뉴스 사막 발생 (①)'],
+   ['시민의 역할','시민이 직접 정보 발굴·전달 책임 (②)'],
+   ['전환 계기','정보 민주화 → 시민이 지역 뉴스 통제권 회복 (③)'],
+   ['결론','저널리즘은 시민의 것; 기술이 방송·출판·문지기 도구 제공 (④⑤)']]
+ ),
+ s5:buildQuiz(6,[
+  {type:'TOPIC INFERENCE · 주제 추론',q:'다음 글의 주제로 가장 적절한 것은?',ex:'Increased community engagement … will not solve the problem… Journalism … belongs to the people.',
+   choices:['전통 언론사의 지역 뉴스 강화 전략','소셜 미디어가 뉴스 신뢰도에 미치는 부정적 영향','디지털 기술로 인한 정보 민주화와 시민 저널리즘의 부상','언론 기업 주주들의 편집권 개입 문제','전문 기자 교육의 필요성과 방향'],ans:2,exp:'전통 언론의 한계를 제시하고, 디지털 기술이 가능하게 한 정보 민주화가 저널리즘을 시민의 영역으로 전환시켰음을 주장한다.'},
+  {type:'BLANK INFERENCE · 빈칸 추론',q:'빈칸에 들어갈 말로 가장 적절한 것은?',ex:'it calls them to take greater care in the gathering and ________ of what they discover.',
+   choices:['rejection','manipulation','democratization','dissemination','suppression'],ans:3,exp:'dissemination = \'전파, 보급\'. 정보를 수집(gathering)하고 전파하는(dissemination) 쌍.'},
+  {type:'GRAMMAR ERROR · 어법 오류',q:'밑줄 친 부분 중 어법상 틀린 것은?',ex:'organizations ①have abandoned … citizens must take up the responsibility for ②discovering … ③allows citizens to retake … journalism ④belongs … The same technology … ⑤give them the tools.',
+   choices:['have abandoned','discovering','allows citizens to retake','belongs','give them the tools'],ans:4,exp:'주어 The same technology는 단수이므로 give → gives. ⑤가 정답 오류.'},
+  {type:'CONTENT CHECK · 내용 불일치',q:'윗글의 내용과 일치하지 않는 것은?',ex:'',
+   choices:['전통 뉴스 조직은 이미 많은 지역사회를 외면해왔다.','뉴스 사막 지역에서 시민들은 직접 뉴스 전달 역할을 해야 한다.','정보 민주화는 컴퓨터와 인터넷의 혁신과 무관하게 이루어졌다.','저널리즘은 기업 주주들이 아닌 시민들의 영역이 되었다.','디지털 기술은 시민들이 정보 문지기 역할을 할 수 있게 해준다.'],ans:2,exp:'③에서 정보 민주화는 \'컴퓨터와 인터넷으로 인한 혁신\'을 통해 이루어졌다고 명시. ③은 무관하다 했으므로 불일치.'},
+  {type:'TEXT ORDER · 글의 순서',q:'주어진 문장에 이어질 글의 순서로 가장 적절한 것은?',ex:'주어진: Increased community engagement … leaving behind news deserts.\n(A) Journalism … belongs to the people … The same technology … gives them the tools.\n(B) In those places, citizens must take up the responsibility…\n(C) The democratization of information … allows citizens to retake control.',
+   choices:['(A)-(B)-(C)','(A)-(C)-(B)','(B)-(A)-(C)','(B)-(C)-(A)','(C)-(A)-(B)'],ans:3,exp:'문제 제기(주어진)→(B) 시민의 역할→(C) 정보 민주화의 전환→(A) 결론·저널리즘은 시민의 것.'}
+ ])
+};
+
+// ───────────────────────────────────────────────
+// 4-3  Science, Evidence, and Critical Thinking  (10문장)
+// ───────────────────────────────────────────────
+P[7]={
+ num:'4-3', title:'Science, Evidence, and Critical Thinking',
+ s1:(function(){
+  var pb='<div class="pbox"><p class="ptext">'
+   +'<span class="sn">①</span>It is a myth that all ideas are equally valid, even those with little or no objective proof. '
+   +'<span class="sn">②</span>The existence of science is the commitment to objective truth. '
+   +'<span class="sn">③</span>After all, science is true: fire is hot, the wheel is efficient, birds and planes can fly, we\'ve landed on a comet and traveled to the Moon, antibiotics treat illness, and immunizations keep us from getting sick. '
+   +'<span class="sn">④</span>These accomplishments are made possible by objective truths. '
+   +'<span class="sn">⑤</span>A plausible theory can, and frequently does, push science forward. '
+   +'<span class="sn">⑥</span>However, an intuition must be followed with testing that confirms or disproves its veracity. '
+   +'<span class="sn">⑦</span>If a theory is disproved, one should consider it as a reason to reject or alter the hypothesis, not a justification to just keep firmly holding to the hypothesis because you are instinctively wedded to it. '
+   +'<span class="sn">⑧</span>Critical thinking is an absolute must, and we must respect evidence. '
+   +'<span class="sn">⑨</span>It\'s the only reason for anyone to trust anything about reality. '
+   +'<span class="sn">⑩</span>Without testing and evidence, intuition is useful, but it is never the ultimate word.'
+   +'</p></div>';
+  var sa='<div class="stitle"><span class="n">01</span> 문장별 문법 분석 — 전 문장</div><div class="sa">';
+  sa+=sentBlock('①','It is a myth that all ideas are equally valid, even those with little or no objective proof.',
+   'It is a myth / that all ideas are equally valid, / even those with little or no objective proof.\n~는 신화이다 / 모든 생각이 동등하게 유효하다는 것은 / 심지어 객관적 증거가 거의 없는 것들도.',
+   [['가주어 It~that','It is a myth that ~ — It는 가주어, that절이 진주어.'],['동격 that','myth that ~ — 명사 myth의 내용을 설명하는 동격절.'],['지시대명사 those','those = ideas; 앞 명사를 받는 지시대명사.']]
+  );
+  sa+=sentBlock('②','The existence of science is the commitment to objective truth.',
+   'The existence of science / is the commitment / to objective truth.\n과학의 존재는 / 헌신이다 / 객관적 진실에 대한.',
+   [['명사구 주어','The existence of science — 전치사구가 명사를 수식하는 구조.'],['commitment to','commitment to ~ — \'~에 대한 헌신\'; to는 전치사.']]
+  );
+  sa+=sentBlock('③','After all, science is true: fire is hot, the wheel is efficient, birds and planes can fly, we\'ve landed on a comet and traveled to the Moon, antibiotics treat illness, and immunizations keep us from getting sick.',
+   'After all, science is true: / fire is hot, the wheel is efficient, / birds and planes can fly, / we\'ve landed … and traveled … / antibiotics treat illness, / and immunizations keep us from getting sick.\n결국 과학은 사실이다: / 불은 뜨겁고, 바퀴는 효율적이며 / 새와 비행기는 날 수 있고 / 우리는 혜성에 착륙하고 달에 다녀왔으며 / 항생제는 병을 치료하고 / 예방접종은 우리가 병에 걸리지 않게 한다.',
+   [['콜론(:)','앞 주장의 구체적 근거들을 나열.'],['병렬','landed … and traveled — 현재완료의 두 동사 병렬.'],['keep A from -ing','keep us from getting sick — A가 ~하지 못하게 하다.']]
+  );
+  sa+=sentBlock('④','These accomplishments are made possible by objective truths.',
+   'These accomplishments / are made possible / by objective truths.\n이러한 업적들은 / 가능해진다 / 객관적 진실에 의해.',
+   [['수동태','are made possible by — make A possible의 수동형.'],['지시형용사 these','These accomplishments — ③의 열거된 내용 전체를 받음.']]
+  );
+  sa+=sentBlock('⑤','A plausible theory can, and frequently does, push science forward.',
+   'A plausible theory can, and frequently does, push science forward.\n그럴듯한 이론은 과학을 앞으로 나아가게 할 수 있고, 실제로 자주 그렇게 한다.',
+   [['삽입된 대동사','and frequently does — does = pushes science forward; 강조 삽입.'],['plausible','plausible — \'그럴듯한, 타당한\'; 새 어휘 확인.']]
+  );
+  sa+=sentBlock('⑥','However, an intuition must be followed with testing that confirms or disproves its veracity.',
+   'However, an intuition / must be followed / with testing / that confirms or disproves its veracity.\n그러나 직관은 / 반드시 뒤따라야 한다 / 검증으로 / 그 타당성을 확인하거나 반증하는.',
+   [['조동사 must','must be followed — 강한 당위·의무의 조동사 수동태.'],['관계대명사 that','testing that confirms — 선행사 testing 수식; 단수 동사 confirms.']]
+  );
+  sa+=sentBlock('⑦','If a theory is disproved, one should consider it as a reason to reject or alter the hypothesis, not a justification to just keep firmly holding to the hypothesis because you are instinctively wedded to it.',
+   'If a theory is disproved, / one should consider it / as a reason to reject or alter the hypothesis, / not a justification to just keep holding.\n이론이 반증된다면 / 그것을 여겨야 한다 / 가설을 거부하거나 수정할 이유로 / 계속 고집할 정당화가 아니라.',
+   [['consider A as B','consider it as a reason — A를 B로 여기다.'],['A, not B','a reason …, not a justification — 대조 강조.'],['wedded to','instinctively wedded to it — \'~에 본능적으로 집착하다\'.']]
+  );
+  sa+=sentBlock('⑧','Critical thinking is an absolute must, and we must respect evidence.',
+   'Critical thinking / is an absolute must, / and we must respect evidence.\n비판적 사고는 / 절대적으로 필수이며 / 우리는 증거를 존중해야 한다.',
+   [['an absolute must','must가 명사로 사용 — \'절대 필수 사항\'.'],['병렬','is … and … must respect — and로 연결된 두 절 병렬.']]
+  );
+  sa+=sentBlock('⑨','It\'s the only reason for anyone to trust anything about reality.',
+   'It\'s the only reason / for anyone to trust / anything about reality.\n그것은 유일한 이유이다 / 누군가가 신뢰할 / 현실에 관한 무엇이든.',
+   [['to부정사 의미상 주어','for anyone to trust — for+명사+to부정사.'],['관계부사 생략','the only reason (why/that) for anyone — 관계부사 생략.']]
+  );
+  sa+=sentBlock('⑩','Without testing and evidence, intuition is useful, but it is never the ultimate word.',
+   'Without testing and evidence, / intuition is useful, / but it is never the ultimate word.\n검증과 증거 없이는 / 직관은 유용하지만 / 그것은 결코 최종 결론이 아니다.',
+   [['without + 동명사','Without testing — 전치사 without 뒤 동명사.'],['never 강조','never the ultimate word — not … ever; 강한 부정 강조.']]
+  );
+  sa+='</div>';
+  return pb+sa;
+ })(),
+ s2:'<div class="stitle"><span class="n">02</span> 문법 총정리 (5개)</div><div class="gs">'
+  +grammarItem('01','가주어 It ~ that (동격)','①번 <em>It is a myth that all ideas are equally valid</em>에서 It은 가주어이고 that절이 진주어. that절은 myth의 동격절이기도 함.','가주어 It~that vs. It~that 강조구문 구별 — 강조구문은 It is…that 사이에 강조 요소 삽입.')
+  +grammarItem('02','병렬 구조 — 콜론 열거','③번 콜론 뒤 열거된 절들은 병렬. ④번 These accomplishments가 이를 받아 수동태로 마무리.','병렬구조에서 등위접속사 앞뒤 형태 일치; 마지막 항목 앞에만 and 사용.')
+  +grammarItem('03','조동사 should — 당위','⑦번 <em>one should consider it as a reason</em>에서 should는 당위·의무를 나타냄. consider A as B = regard A as B = think of A as B.','should(당위) vs. would(가정) 구별.')
+  +grammarItem('04','관계부사 why 생략','⑨번 <em>the only reason for anyone to trust</em>에서 관계부사 why(또는 that) 생략. the reason 뒤에는 why/that/(생략) 모두 허용.','the reason why/that/(생략) + 완전한 절; for which + 완전한 절로도 대체 가능.')
+  +grammarItem('05','without + 동명사 / never 강조','⑩번 <em>Without testing and evidence</em>에서 without은 전치사로 동명사를 취함. never는 \'결코 ~않다\'로 부정 강조.','without -ing (= if … not); never + 동사 어순(조동사 앞 / be동사 뒤).')
+  +'</div>',
+ s3:'<div class="stitle"><span class="n">03</span> 전문 해석</div><div class="tb">객관적 증거가 거의 없거나 전혀 없는 것들을 포함하여 모든 생각이 동등하게 유효하다는 것은 신화이다. 과학의 존재는 객관적 진실에 대한 헌신이다. 결국 과학은 사실이다. 불은 뜨겁고, 바퀴는 효율적이며, 새와 비행기는 날 수 있고, 우리는 혜성에 착륙하고 달에 다녀왔으며, 항생제는 병을 치료하고, 예방접종은 우리가 병에 걸리지 않게 해준다.<br><br>이러한 업적들은 객관적 진실에 의해 가능해진다. 그럴듯한 이론은 과학을 앞으로 나아가게 할 수 있고, 실제로 자주 그렇게 한다. 그러나 직관은 그 타당성을 확인하거나 반증하는 검증이 뒤따라야 한다. 이론이 반증된다면, 그것을 가설을 거부하거나 수정할 이유로 여겨야 하지, 본능적으로 그 가설에 집착하기 때문에 계속 굳게 고수할 정당화로 여겨서는 안 된다.<br><br>비판적 사고는 절대적으로 필수이며, 우리는 증거를 존중해야 한다. 그것이 누군가가 현실에 관한 무엇이든 신뢰할 수 있는 유일한 이유이다. 검증과 증거 없이는 직관이 유용할 수 있지만, 그것은 결코 최종 결론이 아니다.</div>',
+ s4:topicBlock(
+  '객관적 증거와 비판적 사고에 기반한 과학적 진실의 중요성',
+  '모든 생각이 동등하지 않으며, 과학적 업적은 객관적 진실에 기반하므로 직관도 반드시 검증과 증거를 통한 비판적 사고로 뒷받침되어야 한다.',
+  [['주장 제기','모든 생각이 동등하다는 것은 신화; 과학 = 객관적 진실 헌신 (①②)'],
+   ['근거','과학적 업적들이 객관적 진실로 가능 (③④)'],
+   ['반론과 조건','그럴듯한 이론도 검증 필요; 반증 시 가설 수정해야 (⑤⑥⑦)'],
+   ['결론','비판적 사고와 증거 존중이 필수; 직관만으로는 불충분 (⑧⑨⑩)']]
+ ),
+ s5:buildQuiz(7,[
+  {type:'TOPIC INFERENCE · 주제 추론',q:'다음 글의 주제로 가장 적절한 것은?',ex:'It is a myth that all ideas are equally valid… Without testing and evidence, intuition is useful, but it is never the ultimate word.',
+   choices:['과학 기술의 발전이 인류 문명에 미친 역사적 영향','직관적 사고가 창의적 이론 개발에 기여하는 방식','객관적 증거와 비판적 사고에 기반한 과학적 진실의 중요성','현대 과학이 직면한 윤리적 딜레마와 해결 방향','가설 검증 실패가 과학 발전에 미치는 긍정적 효과'],ans:2,exp:'모든 아이디어가 동등하지 않다는 주장으로 시작해, 검증과 증거에 기반한 비판적 사고가 과학적 진실의 핵심임을 일관되게 주장한다.'},
+  {type:'BLANK INFERENCE · 빈칸 추론',q:'빈칸에 들어갈 말로 가장 적절한 것은?',ex:'Without testing and evidence, intuition is useful, but it is never ________.',
+   choices:['a popular belief','a scientific method','the ultimate word','an objective truth','a plausible theory'],ans:2,exp:'the ultimate word = \'최종 결론\'. 검증 없는 직관은 최종 결론이 될 수 없다는 글의 핵심 주장과 부합.'},
+  {type:'GRAMMAR ERROR · 어법 오류',q:'밑줄 친 부분 중 어법상 틀린 것은?',ex:'It ①is a myth that … These accomplishments ②are made possible … an intuition must ③be followed … testing that ④disproves … one ⑤should consider.',
+   choices:['is a myth','are made possible','be followed','disproves','should consider'],ans:3,exp:'testing that confirms or disproves — 선행사 testing은 단수이므로 단수 동사. 출제 시 disprove(원형)로 바꾸어 오류 생성. ④가 정답.'},
+  {type:'CONTENT CHECK · 내용 불일치',q:'윗글의 내용과 일치하지 않는 것은?',ex:'',
+   choices:['모든 아이디어가 동등하게 유효하다는 것은 신화이다.','과학적 업적들은 객관적 진실에 의해 가능해진다.','그럴듯한 이론은 검증 없이도 과학을 앞으로 나아가게 할 수 있다.','이론이 반증되면 가설을 거부하거나 수정할 이유로 여겨야 한다.','검증과 증거 없이 직관만으로는 신뢰의 근거가 될 수 없다.'],ans:2,exp:'⑥에서 직관은 반드시 검증이 뒤따라야 한다고 했다. ③은 검증 없이도 된다는 의미이므로 불일치.'},
+  {type:'TEXT ORDER · 글의 순서',q:'주어진 문장에 이어질 글의 순서로 가장 적절한 것은?',ex:'주어진: It is a myth that all ideas are equally valid … The existence of science is the commitment to objective truth.\n(A) However, an intuition must be followed … If a theory is disproved, one should consider…\n(B) After all, science is true: fire is hot … These accomplishments are made possible.\n(C) Critical thinking is an absolute must … it is never the ultimate word.',
+   choices:['(A)-(B)-(C)','(A)-(C)-(B)','(B)-(A)-(C)','(B)-(C)-(A)','(C)-(A)-(B)'],ans:2,exp:'신화 반박(주어진)→(B) 과학적 사실 근거→(A) 검증 필요·반증 시 수정→(C) 결론·비판적 사고 필수.'}
+ ])
+};
+
+// ───────────────────────────────────────────────
+// 4-4  Turning Anxiety into Compassion  (8문장)
+// ───────────────────────────────────────────────
+P[8]={
+ num:'4-4', title:'Turning Anxiety into Compassion',
+ s1:(function(){
+  var pb='<div class="pbox"><p class="ptext">'
+   +'<span class="sn">①</span>If you suffer from social angst, awkwardness, or dread, know that this is a perfectly normal response. '
+   +'<span class="sn">②</span>No matter what it looks like, a lot of people are dealing with internal anxiety in social situations. '
+   +'<span class="sn">③</span>But it is actually possible to build your social muscle and use it to boost your connections — and your anxiety is giving you clues to what icebreakers and lifelines other people might be grateful for you to extend. '
+   +'<span class="sn">④</span>Truly listen to what your anxiety is signaling to you about where you feel uncertain or insecure, and practice empathy by offering a hand to others who might be in the same boat. '
+   +'<span class="sn">⑤</span>Remember that flipping anxiety into compassion is something inherent in you — it is, in fact, what your anxiety was designed to do for you. '
+   +'<span class="sn">⑥</span>Together, compassion and empathy can buffer against bad anxiety. '
+   +'<span class="sn">⑦</span>You can use your anxiety to be more outward-facing. '
+   +'<span class="sn">⑧</span>The outcome? The spread of compassion for your fellow human beings, other species, and the planet!'
+   +'</p></div>';
+  var sa='<div class="stitle"><span class="n">01</span> 문장별 문법 분석 — 전 문장</div><div class="sa">';
+  sa+=sentBlock('①','If you suffer from social angst, awkwardness, or dread, know that this is a perfectly normal response.',
+   'If you suffer from social angst, awkwardness, or dread, / know that this is a perfectly normal response.\n사회적 불안, 어색함, 두려움으로 고통받고 있다면 / 이것이 완전히 정상적인 반응임을 알라.',
+   [['조건 부사절','If you suffer — 현재 시제로 현재/미래의 일반 조건. 조건절에서 will 사용 불가.'],['명령문','know that — 동사 원형 명령문.'],['병렬 명사','angst, awkwardness, or dread — 세 명사 병렬.']]
+  );
+  sa+=sentBlock('②','No matter what it looks like, a lot of people are dealing with internal anxiety in social situations.',
+   'No matter what it looks like, / a lot of people are dealing / with internal anxiety / in social situations.\n어떻게 보이든 간에 / 많은 사람들이 다루고 있다 / 내면의 불안을 / 사회적 상황에서.',
+   [['No matter what','No matter what = Whatever — \'어떻게 ~하든\'; 양보의 복합관계사.'],['현재진행','are dealing with — 현재 지속적으로 진행 중인 상태.']]
+  );
+  sa+=sentBlock('③','But it is actually possible to build your social muscle and use it to boost your connections — and your anxiety is giving you clues to what icebreakers and lifelines other people might be grateful for you to extend.',
+   'But it is actually possible / to build your social muscle and use it / to boost your connections — / and your anxiety is giving you clues / to what … other people might be grateful for you to extend.\n하지만 실제로 가능하다 / 사회적 근육을 키우고 활용하는 것이 / 인맥을 강화하기 위해 — / 그리고 불안은 단서를 준다 / 다른 사람들이 감사해할 것들에 대해.',
+   [['가주어 it','it is possible to — It는 가주어, to부정사구가 진주어.'],['관계대명사 what','what icebreakers … other people might be grateful for — what이 전치사 to의 목적어절.']]
+  );
+  sa+=sentBlock('④','Truly listen to what your anxiety is signaling to you about where you feel uncertain or insecure, and practice empathy by offering a hand to others who might be in the same boat.',
+   'Truly listen to what your anxiety is signaling / about where you feel uncertain or insecure, / and practice empathy / by offering a hand / to others who might be in the same boat.\n불안이 신호를 보내는 것에 진정으로 귀 기울이고 / 어디서 불확실하거나 불안하다고 느끼는지에 대해 / 공감을 실천하라 / 손을 내밀어 / 같은 처지에 있을 수도 있는 다른 사람들에게.',
+   [['명령문 병렬','listen … and practice — 두 명령문 병렬.'],['by + 동명사','by offering a hand — 수단을 나타내는 전치사 by.'],['in the same boat','\'같은 처지에 있다\' — 관용 표현.']]
+  );
+  sa+=sentBlock('⑤','Remember that flipping anxiety into compassion is something inherent in you — it is, in fact, what your anxiety was designed to do for you.',
+   'Remember that / flipping anxiety into compassion / is something inherent in you — / it is, in fact, / what your anxiety was designed to do for you.\n기억하라 / 불안을 연민으로 전환하는 것이 / 당신 안에 내재된 무언가임을 — / 그것은 사실 / 당신의 불안이 당신을 위해 하도록 설계된 것이다.',
+   [['동명사 주어','flipping anxiety into compassion — 동명사구가 is의 주어; 단수 취급.'],['관계대명사 what','what your anxiety was designed to do — 선행사 포함; 보어 역할.'],['something + 형용사','something inherent in you — -thing류 대명사는 형용사 후치.']]
+  );
+  sa+=sentBlock('⑥','Together, compassion and empathy can buffer against bad anxiety.',
+   'Together, / compassion and empathy / can buffer against bad anxiety.\n함께 / 연민과 공감은 / 나쁜 불안을 완충할 수 있다.',
+   [['등위접속사 병렬','compassion and empathy — 두 명사 주어; 복수 동사 can buffer.'],['buffer against','buffer against — \'~에 대한 완충 역할을 하다\'.']]
+  );
+  sa+=sentBlock('⑦','You can use your anxiety to be more outward-facing.',
+   'You can use your anxiety / to be more outward-facing.\n당신은 불안을 활용할 수 있다 / 더 외향적이 되기 위해.',
+   [['to부정사(목적)','to be more outward-facing — \'~하기 위해\'; 부사적 용법.'],['outward-facing','outward-facing — \'외부를 향하는, 외향적인\'; 복합형용사.']]
+  );
+  sa+=sentBlock('⑧','The outcome? The spread of compassion for your fellow human beings, other species, and the planet!',
+   'The outcome? / The spread of compassion / for your fellow human beings, other species, and the planet!\n결과는? / 연민의 확산 / 동료 인간, 다른 종, 그리고 지구를 위한!',
+   [['수사적 의문문','The outcome? — 동사 없는 파편 문장; 독자 주의 집중 후 답변 제시.'],['병렬 명사','human beings, other species, and the planet — 세 명사 병렬; 연민의 대상 확대.']]
+  );
+  sa+='</div>';
+  return pb+sa;
+ })(),
+ s2:'<div class="stitle"><span class="n">02</span> 문법 총정리 (5개)</div><div class="gs">'
+  +grammarItem('01','조건 부사절 If','①번 <em>If you suffer from social angst</em>는 현재 시제로 현재/미래의 일반 조건을 나타냄. 조건절에서는 현재 시제가 미래를 대신.','조건절에서 will 사용 불가 — If you will suffer(✗) → If you suffer(✓).')
+  +grammarItem('02','동명사 주어 — flipping','⑤번 <em>flipping anxiety into compassion is something</em>에서 동명사구 flipping이 주어. 동명사 주어는 단수 취급하여 단수 동사 is와 호응.','동명사 주어 = 단수 동사; flip A into B = A를 B로 전환하다.')
+  +grammarItem('03','관계대명사 what','③⑤번 <em>what icebreakers … / what your anxiety was designed to do</em>에서 what은 선행사를 포함한 관계대명사. 명사절로 기능.','what절 = 단수; what vs. that — what은 선행사 불필요, that은 선행사 필요.')
+  +grammarItem('04','something + 형용사 후치','⑤번 <em>something inherent in you</em>에서 형용사 inherent가 something을 후치 수식. -thing/-body/-one으로 끝나는 대명사는 형용사 반드시 후치.','something important(✓) vs. important something(✗) — 후치 어순 필수.')
+  +grammarItem('05','등위접속사 병렬 — compassion & empathy','⑥번 <em>compassion and empathy can buffer</em>에서 두 명사 주어가 and로 연결; 복수 동사 호응.','A and B + 복수 동사; either A or B / neither A nor B + B에 수 일치.')
+  +'</div>',
+ s3:'<div class="stitle"><span class="n">03</span> 전문 해석</div><div class="tb">사회적 불안, 어색함, 두려움으로 고통받고 있다면, 이것이 완전히 정상적인 반응임을 알라. 어떻게 보이든 간에, 많은 사람들이 사회적 상황에서 내면의 불안을 다루고 있다. 하지만 실제로 사회적 근육을 키우고 활용해 인맥을 강화하는 것이 가능하다. 그리고 당신의 불안은 다른 사람들이 당신이 건네주길 감사히 여길 아이스브레이커와 구명줄이 무엇인지에 대한 단서를 주고 있다.<br><br>불안이 당신에게 어디서 불확실하거나 불안하다고 느끼는지 신호를 보내는 것에 진정으로 귀 기울이고, 같은 처지에 있을 수도 있는 다른 사람들에게 손을 내밀어 공감을 실천하라. 불안을 연민으로 전환하는 것이 당신 안에 내재된 무언가임을 기억하라. 그것은 사실, 당신의 불안이 당신을 위해 하도록 설계된 것이다. 연민과 공감이 함께하면 나쁜 불안을 완충할 수 있다.<br><br>당신은 불안을 활용해 더 외향적이 될 수 있다. 결과는? 동료 인간들, 다른 종들, 그리고 지구를 위한 연민의 확산이다!</div>',
+ s4:topicBlock(
+  '사회적 불안을 연민과 공감으로 전환하여 타인과의 연결을 강화하는 방법',
+  '사회적 불안은 정상적인 반응이며, 이를 억압하기보다 타인에 대한 공감과 연민으로 전환하면 오히려 인간관계와 사회적 연결을 강화할 수 있다.',
+  [['전제 수용','사회적 불안은 정상; 많은 사람이 경험 (①②)'],
+   ['전환 가능성','불안 → 사회적 근육·인맥 강화의 단서 (③)'],
+   ['실천 방법','불안의 신호에 귀 기울이기; 타인에게 공감 제공 (④⑤)'],
+   ['결론·비전','연민·공감이 불안을 완충; 연민의 확산 (⑥⑦⑧)']]
+ ),
+ s5:buildQuiz(8,[
+  {type:'TOPIC INFERENCE · 주제 추론',q:'다음 글의 주제로 가장 적절한 것은?',ex:'If you suffer from social angst… The spread of compassion for your fellow human beings, other species, and the planet!',
+   choices:['사회적 불안 장애의 의학적 원인과 치료 방법','내성적인 성격이 사회생활에 미치는 부정적 영향','사회적 불안을 연민과 공감으로 전환하는 방법','공감 능력을 키우기 위한 심리 훈련 기법','사회적 관계에서 자기 노출이 갖는 치료적 효과'],ans:2,exp:'사회적 불안을 부정적인 것으로 억압하지 말고, 타인에 대한 연민과 공감으로 전환하는 방법을 제시한다.'},
+  {type:'BLANK INFERENCE · 빈칸 추론',q:'빈칸에 들어갈 말로 가장 적절한 것은?',ex:'Remember that flipping anxiety into compassion is something inherent in you — it is, in fact, what your anxiety was ________ to do for you.',
+   choices:['forced','trained','designed','taught','expected'],ans:2,exp:'designed to do = \'~하도록 설계된\'. 불안이 원래부터 연민 전환을 위해 설계된 기능이라는 의미.'},
+  {type:'GRAMMAR ERROR · 어법 오류',q:'밑줄 친 부분 중 어법상 틀린 것은?',ex:'it is ①actually possible to build … your anxiety is ②giving you clues … flipping anxiety ③is something inherent … what your anxiety ④was designed … compassion and empathy ⑤can buffers.',
+   choices:['actually possible to build','giving you clues','is something inherent','was designed','can buffers'],ans:4,exp:'조동사 can 뒤에는 동사원형 — buffers → buffer로 수정. ⑤가 정답 오류.'},
+  {type:'CONTENT CHECK · 내용 불일치',q:'윗글의 내용과 일치하지 않는 것은?',ex:'',
+   choices:['사회적 불안은 많은 사람들이 경험하는 정상적인 반응이다.','불안은 다른 사람들에게 필요한 것이 무엇인지 알려주는 단서가 된다.','연민으로의 전환은 외부에서 학습해야 하는 기술이다.','연민과 공감이 함께하면 나쁜 불안을 완충할 수 있다.','불안을 활용하면 더 외향적이 될 수 있다.'],ans:2,exp:'⑤번에서 연민 전환은 \'당신 안에 내재된(inherent in you)\' 것이라 했다. ③은 외부에서 학습해야 한다 했으므로 불일치.'},
+  {type:'TEXT ORDER · 글의 순서',q:'주어진 문장에 이어질 글의 순서로 가장 적절한 것은?',ex:'주어진: If you suffer from social angst, know that this is a perfectly normal response.\n(A) Remember that flipping anxiety into compassion is something inherent … compassion and empathy can buffer.\n(B) No matter what it looks like, a lot of people are dealing with internal anxiety.\n(C) But it is actually possible to build your social muscle … your anxiety is giving you clues.',
+   choices:['(A)-(B)-(C)','(A)-(C)-(B)','(B)-(C)-(A)','(B)-(A)-(C)','(C)-(B)-(A)'],ans:2,exp:'불안 수용(주어진)→(B) 많은 사람이 경험→(C) 전환 가능성·단서→(A) 실천·연민으로 완충.'}
+ ])
+};
+
+// ═══════════════════════════════════════════════
+// NAVIGATION & QUIZ LOGIC
+// ═══════════════════════════════════════════════
+var sel={},ans={},scores={},dones={};
+
+function openPassage(id){
+  var p=P[id];
+  document.getElementById('ph-num').textContent=p.num;
+  document.getElementById('ph-title').innerHTML=p.title;
+  document.getElementById('s1').innerHTML=p.s1;
+  document.getElementById('s2').innerHTML=p.s2;
+  document.getElementById('s3').innerHTML=p.s3;
+  document.getElementById('s4').innerHTML=p.s4;
+  document.getElementById('s5').innerHTML=p.s5;
+  document.getElementById('t1').checked=true;
+  sel[id]={};ans[id]={};scores[id]=0;dones[id]=0;
+  document.getElementById('view-home').style.display='none';
+  document.getElementById('view-passage').style.display='block';
+  window.scrollTo(0,0);
+}
+
+function goHome(){
+  document.getElementById('view-passage').style.display='none';
+  document.getElementById('view-home').style.display='block';
+  window.scrollTo(0,0);
+}
+
+function pick(qid,el,ok,pid){
+  var aid=Math.floor(qid/10);
+  if(!sel[aid])sel[aid]={};
+  if(ans[aid]&&ans[aid][qid])return;
+  document.querySelectorAll('#ch'+qid+' .c').forEach(function(c){c.classList.remove('selected');});
+  el.classList.add('selected');
+  sel[aid][qid]={el:el,ok:ok};
+  document.getElementById('kb'+qid).disabled=false;
+}
+
+function doC(qid,pid){
+  var aid=Math.floor(qid/10);
+  if(!ans[aid])ans[aid]={};
+  if(ans[aid][qid]||!sel[aid]||!sel[aid][qid])return;
+  ans[aid][qid]=true;
+  document.getElementById('kb'+qid).disabled=true;
+  var s=sel[aid][qid];
+  s.el.classList.remove('selected');
+  document.querySelectorAll('#ch'+qid+' .c').forEach(function(c){c.classList.add('disabled');});
+  if(s.ok){s.el.classList.add('correct');if(!scores[pid])scores[pid]=0;scores[pid]++;}
+  else{
+    s.el.classList.add('wrong');
+    document.querySelectorAll('#ch'+qid+' .c').forEach(function(c){
+      if((c.getAttribute('onclick')||'').indexOf(',true,')!==-1)c.classList.add('correct');
+    });
+  }
+  document.getElementById('ex'+qid).classList.add('show');
+  if(!dones[pid])dones[pid]=0;
+  dones[pid]++;
+  document.getElementById('pl'+pid).textContent=dones[pid]+' / 5 완료';
+  document.getElementById('pf'+pid).style.width=(dones[pid]*20)+'%';
+  document.getElementById('sc'+pid).textContent='점수: '+(scores[pid]||0);
+  if(dones[pid]===5){
+    var sc=scores[pid]||0;
+    document.getElementById('sp'+pid).classList.add('show');
+    document.getElementById('sb'+pid).textContent=sc+'/5';
+    var m=[['다시 한 번 도전!','지문을 다시 꼼꼼히 읽어봅시다.'],
+           ['조금만 더!','문법 총정리를 다시 확인해보세요.'],
+           ['절반 통과!','오답 확인 후 다시 풀어보세요.'],
+           ['잘 했어요!','오답 해설을 읽고 마무리하세요.'],
+           ['훌륭합니다!','거의 완벽한 이해력입니다.'],
+           ['Perfect! 🎉','이 지문은 완전히 마스터했습니다!']];
+    document.getElementById('sm'+pid).textContent=m[sc][0];
+    document.getElementById('ss'+pid).textContent=m[sc][1];
+  }
+}
+
+function tE(id){document.getElementById(id).classList.toggle('show');}
+</script>
+</body>
+</html>
